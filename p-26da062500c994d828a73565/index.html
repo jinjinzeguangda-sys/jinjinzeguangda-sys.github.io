@@ -60,6 +60,7 @@ p{margin:0 0 8px}
 .btn.primary{background:var(--shu);border-color:var(--shu);color:var(--on-shu);font-weight:700}
 .btn.small{min-height:34px;padding:4px 10px;font-size:13px}
 .btn.danger{color:var(--ng)}
+.btn:disabled{opacity:.4;cursor:default}
 .btn[aria-pressed="true"]{background:var(--ai-soft);border-color:var(--ai);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stack{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -88,7 +89,7 @@ label.check input{width:20px;height:20px;accent-color:var(--ai)}
 
 /* 演奏の画面（横向き）。大きさと向きは layoutGame() が決める */
 html.gaming,html.gaming body{overflow:hidden}
-.game{position:fixed;inset:0;z-index:30;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.game{position:fixed;inset:0;z-index:30;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .gamebox{position:relative;width:100%;height:100%;overflow:hidden}
 .stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .gbar{display:flex;align-items:center;gap:8px;height:38px;padding:0 8px;white-space:nowrap}
@@ -118,6 +119,9 @@ html.gaming,html.gaming body{overflow:hidden}
 .drum svg{display:block;width:100%;height:100%}
 .drum text{font-family:var(--font-sho);pointer-events:none}
 .drum .flash{opacity:0;fill:var(--hl)}
+.stage .only-split{display:none}
+.stage.split .only-split{display:inline}
+.stage.split .only-plain{display:none}
 .drum .flash.hit{animation:flash .22s ease-out}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 .goverlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:8px}
@@ -154,23 +158,52 @@ html.gaming,html.gaming body{overflow:hidden}
 .gline .strip .cell .kana{font-size:17px}
 .gline .strip .cell.ko .kana{font-size:11px}
 .gline .next .strip{height:30px}
-.rline{border-top:1px solid var(--line);padding:8px 0}
+.rline{border-top:1px solid var(--line);padding:8px 0;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 112px)}
+.peekline{cursor:pointer}
+.grid,.edpanel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap:has(#tab-edit:not([hidden]) .rline.open) .top{position:static}
+.rline.open{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 6px)}
+.strip .cell.on .kana{color:var(--ink)}
+/* 直すためのマス目 */
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:4px 0 6px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(16,minmax(0,1fr))}}
+.slot{min-width:0;height:58px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;touch-action:manipulation}
+.slot.alt{background:var(--bg)}
+.slot b{display:flex;align-items:center;justify-content:center;flex:none;aspect-ratio:1;border-radius:50%;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+.slot.rest b{width:6px;background:var(--sub);opacity:.35}
+.slot.don b{width:min(34px,94%);background:var(--shu);color:var(--on-shu);font-size:11px}
+.slot.ko b{width:min(27px,78%);background:var(--shu-soft);border:2px solid var(--shu);color:var(--ink);font-size:10px}
+.slot.ka b{width:min(31px,86%);border:3px solid var(--ai);color:var(--ai);font-size:10px}
+.slot.unsure b{border:2px dashed var(--ink)}
+.slot small{font-size:11px;min-height:11px;color:var(--ink)}
+.slot.sel{background:var(--hl);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.slot.play,.slot.on{background:var(--hl);box-shadow:inset 0 0 0 3px var(--shu)}
+.edpanel{position:sticky;bottom:0;z-index:6;display:grid;gap:6px;background:var(--panel);border-top:2px solid var(--ink);padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px)}
+.edpanel.idle{position:static}
+.edpanel .state{margin:0;font-size:13px;font-weight:700;line-height:1.35;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.edpanel button{touch-action:manipulation}
+.edpanel .seg button{min-height:40px;font-size:13px}
+.edpanel .seg.kinds button{display:flex;align-items:center;justify-content:center;gap:5px}
+.edpanel .kinds i{flex:none;border-radius:50%}
+.edpanel .k-don i{width:18px;height:18px;background:var(--shu)}
+.edpanel .k-ko i{width:12px;height:12px;background:var(--shu-soft);border:2px solid var(--shu)}
+.edpanel .k-ka i{width:16px;height:16px;border:3px solid var(--ai)}
+.edpanel .row{display:grid;gap:4px}
+.edpanel .row.moves{grid-template-columns:repeat(3,minmax(0,1fr))}
+.edpanel .row.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.edpanel .row .btn{min-height:40px;padding:4px 2px;white-space:nowrap}
+.edpanel button:disabled{opacity:.38;cursor:default}
+@media (max-width:359px),(max-height:500px) and (max-width:639px){.edpanel .btn,.edpanel .seg button{font-size:12px;letter-spacing:-.02em;padding-left:1px;padding-right:1px}}
+@media (max-height:500px) and (min-width:560px){.grid{grid-template-columns:repeat(16,minmax(0,1fr))}}
+@media (max-height:500px){.slot{height:46px}.slot b{max-height:30px;max-width:30px}.edpanel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.edpanel .state{grid-column:1/-1}.edpanel .seg button,.edpanel .row .btn{min-height:36px}}
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .recbody{min-width:0}
 .kuchi{font-family:var(--font-sho);font-size:15px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;margin:2px 0 6px}
 .masked .kuchi{visibility:hidden}
-.chip.ka{border-color:var(--ai);border-width:2px}
-.chip.ka b,.chip.ka small{color:var(--ai)}
 .rhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:6px}
-.rhead span{flex:1 1 7em}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-width:44px;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:2px 4px}
-.chip b{font-size:17px}
-.chip small{font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums}
-.chip.weak{border-style:dashed;border-width:2px}
-.chip.set{background:var(--ai-soft);border-color:var(--ai)}
-.chip.del{background:var(--shu-soft);border-color:var(--shu)}
-.chip.on{background:var(--hl);outline:3px solid var(--shu)}
+.rhead span{flex:1 1 3.2em;line-height:1.25}
+.rhead span small{display:block;font-size:11px;font-variant-numeric:tabular-nums}
+.rhead .btn{padding:4px 9px}
 
 .score{font-variant-numeric:tabular-nums}
 .big{font-family:var(--font-sho);font-size:30px;line-height:1.2}
@@ -242,7 +275,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
       </select></label>
     </div>
     <button type="button" class="btn primary go" id="go">はじめる</button>
-    <p class="hint">横向きの画面になります。左右の下の太鼓を親指で打ちます。内側が「面（ドン）」、外側が「ふち（カッ）」です。</p>
+    <p class="hint">横向きの画面になります。左右の下の太鼓を親指で打ちます。外側が「ふち（カッ）」、内側が「面（ドン）」です。録音の曲では、面の<b>角に近い内側が弱打</b>、その外が強打です。弱打を入れた曲では強弱も見て「そこは弱く」などと知らせます（できた数には入れます）。</p>
     <div class="card score" id="result" hidden></div>
   </div>
   <div class="card">
@@ -273,7 +306,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
   </div>
   <div class="card stack" id="recCard" hidden>
     <h2>叩いて太鼓を作る</h2>
-    <p class="hint">録音を流すので、叩きたいとおりに左右の太鼓を打ってください。打った音を<b>録音の刻みにそろえて</b>、譜面（口唱歌）とお手本にします。内側は面（ドン）、外側はふち（カッ）です。</p>
+    <p class="hint">録音を流すので、叩きたいとおりに左右の太鼓を打ってください。打った音を<b>録音の刻みにそろえて</b>、譜面（口唱歌）とお手本にします。ふちは<b>カッ</b>、面の外寄りは<b>強いドン</b>、角に近い内側は<b>弱いドン</b>です。弱い音は口唱歌でひらがな（どん・こ）になります。</p>
     <div class="seg seg3" id="hMode" role="group" aria-label="叩くと何を直すか">
       <button type="button" data-mode="replace"><b>選んだ段を</b>作り直す</button>
       <button type="button" data-mode="add"><b>今の音は残して</b>足す</button>
@@ -293,6 +326,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
       <p id="hState"></p>
       <div class="row">
         <button type="button" class="btn small primary" id="hPlay">▶ 記録した所を聞く</button>
+        <button type="button" class="btn small" id="hEdit">音を直す</button>
         <button type="button" class="btn small" id="hNext">次の段へ</button>
         <button type="button" class="btn small" id="hUndo">元に戻す</button>
       </div>
@@ -302,13 +336,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
       </div>
     </div>
     <h2>できた譜面</h2>
-    <div class="seg seg3" id="hTool" role="group" aria-label="四角を押すと何を変えるか">
-      <button type="button" data-tool="hand"><b>四角を押すと</b>左右を変える</button>
-      <button type="button" data-tool="kind"><b>四角を押すと</b>ドン⇔カッ</button>
-      <button type="button" data-tool="del"><b>四角を押すと</b>消す</button>
-    </div>
-    <p class="hint" id="hCount"></p>
+    <p class="hint">段の「直す」を押すと、休みも見えるマス目になります。マスを押して選ぶと、種類（強・弱・カッ）・手・位置を直せます。空いたマスには音を足せます。「くり返し」は上の「流す速さ」で、その段を流し続けます。</p>
     <div id="hList"></div>
+    <p class="hint" id="hCount"></p>
     <div class="row">
       <button type="button" class="btn small danger" id="hClear">左右を全部消す</button>
       <button type="button" class="btn small danger" id="hWipe">太鼓の音を全部消す</button>
@@ -544,7 +574,7 @@ function matchTap(notes, tap) {
     if (Math.abs(d) > (n.win || MAX_WIN)) continue;
     if (n.res) { if (n.hand === 'B') dup = true; continue; }
     if (n.missed) continue;
-    const c = Math.abs(d) + (n.surface !== tap.surface ? 0.04 : 0);
+    const c = Math.abs(d) + (n.surface !== tap.surface ? 0.04 : 0) + (n.power && tap.power && n.power !== tap.power ? 0.01 : 0);
     if (c < cost) { cost = c; best = n; }
   }
   if (!best) return dup ? { dup: true } : null;
@@ -553,6 +583,7 @@ function matchTap(notes, tap) {
     d,
     timing: Math.abs(d) <= PERFECT_SEC ? 'perfect' : (d < 0 ? 'early' : 'late'),
     surfaceOk: best.surface === tap.surface,
+    powerOk: !best.power || !tap.power || best.power === tap.power,
     handOk: best.hand === 'B' || !tap.hand || !best.hand || best.hand === tap.hand
   };
   return { note: best };
@@ -560,7 +591,7 @@ function matchTap(notes, tap) {
 
 // 判定の集計（まだ結果が出ていない音は数えない）
 function summarize(notes, extra, judgeHands) {
-  const s = { total: 0, correct: 0, perfect: 0, early: 0, late: 0, miss: 0, surface: 0, hand: 0, extra: extra || 0, matched: 0, meanMs: 0, perLine: {} };
+  const s = { total: 0, correct: 0, perfect: 0, early: 0, late: 0, miss: 0, surface: 0, hand: 0, power: 0, extra: extra || 0, matched: 0, meanMs: 0, perLine: {} };
   let sum = 0;
   for (const n of notes) {
     if (!n.res && !n.missed) continue;
@@ -572,6 +603,7 @@ function summarize(notes, extra, judgeHands) {
     if (!n.res.surfaceOk) { s.surface++; continue; }
     s.correct++; pl[0]++;
     s[n.res.timing]++;
+    if (n.res.powerOk === false) s.power++;
     if (judgeHands && !n.res.handOk) s.hand++;
   }
   s.meanMs = s.matched ? Math.round(sum / s.matched * 1000) : 0;
@@ -644,6 +676,13 @@ function calibrate(clicks, taps) {
   return ds.length % 2 ? ds[m] : (ds[m - 1] + ds[m]) / 2;
 }
 /* ---------- 録音の曲（大太鼓を打つ時刻を秒で持つ） ---------- */
+// 音の種類: 'don' 面の強打 / 'ko' 面の弱打 / 'ka' ふち。自動で拾って自信が低い音(s=0)は、直すまで弱打として扱う
+function noteVoice(n) { return n.k ? 'ka' : (n.w || !n.s) ? 'ko' : 'don'; }
+// 種類を決める。決めた音は「確かめた音」(s=1)になる
+function setVoice(n, v) { delete n.k; delete n.w; if (v === 'ka') n.k = 1; else if (v === 'ko') n.w = 1; n.s = 1; return n; }
+// 位置を直すときは、今の見え方（弱打）を保ったまま「確かめた音」にする
+function confirmNote(n) { return n.s ? n : setVoice(n, noteVoice(n)); }
+const VOICE_TEXT = { don: 'ドン', ko: 'どん', ka: 'カッ' };
 // 段（秒の区切り）ごとに音をまとめる
 // 段の表示で字が重ならないように、近すぎる位置（%）を min まで離す。順番は変えず、lo〜hi に収める
 function spreadMarks(pos, min, lo, hi) {
@@ -657,16 +696,19 @@ function recLines(song) {
   let li = 0;
   song.notes.forEach((n, idx) => {
     while (li + 1 < out.length && n.t >= out[li + 1].start) li++;
-    out[li].cells.push({ text: n.k ? 'カッ' : 'ドン', role: n.k ? 'ka' : n.s ? 'don' : 'ko', hand: n.h || null, auto: null, at: n.t, idx });
+    const role = noteVoice(n);
+    out[li].cells.push({ text: VOICE_TEXT[role], role, hand: n.h || null, auto: null, at: n.t, idx, sure: !!n.s });
   });
   return out;
 }
 // 段の範囲を、秒の付いた音の並びにする（形は buildTimeline と同じ。speed<1 でゆっくり）
 function buildRecTimeline(lines, from, to, opt) {
   const start = lines[from].start, end = lines[to].end, sp = opt.speed;
-  const cells = [];
+  const cells = [], graded = lines.some(l => l.cells.some(c => c.sure && c.role === 'ko'));   // 本人が弱打を入れた曲か
   for (let li = from; li <= to; li++) {
-    lines[li].cells.forEach((c, ci) => cells.push({ li, ci, t: (c.at - start) / sp, at: c.at, idx: c.idx, role: c.role, text: '', hand: c.hand, onBeat: ci === 0, lineStart: ci === 0 }));
+    // power は強弱の判定に使う。弱打を決めていない曲、ふち、自動で拾って自信が低い音は判定しない
+    lines[li].cells.forEach((c, ci) => cells.push({ li, ci, t: (c.at - start) / sp, at: c.at, idx: c.idx, role: c.role, text: '', hand: c.hand, onBeat: ci === 0, lineStart: ci === 0,
+      power: !graded || c.role === 'ka' || !c.sure ? null : c.role === 'ko' ? 'weak' : 'strong' }));
   }
   const dur = (end - start) / sp;
   cells.forEach((c, k) => {
@@ -732,17 +774,22 @@ function nearestGap(list, t, limit) {
   for (const r of list) { const d = r - t; if (Math.abs(d) <= limit && (best === null || Math.abs(d) < Math.abs(best))) best = d; }
   return best;
 }
-// ほぼ同時の打ちを1つにまとめる（左右同時は両手。面とふちが混ざれば面）。taps は {t, hand, surface}
+// 同じ打ちに重なった2つをまとめる（左右が違えば両手。面はふちに勝ち、面どうしは強打が勝つ）
+function blendHit(a, e) {
+  if (e.h && e.h !== a.h) a.h = 'B';
+  if (e.k) return;
+  if (a.k) { a.k = 0; if (e.w) a.w = 1; else delete a.w; }
+  else if (!e.w) delete a.w;
+}
+// ほぼ同時の打ちを1つにまとめる。taps は {t, hand, surface, weak}
 function mergeTaps(taps, tol) {
   const out = [];
   for (const x of taps.slice().sort((a, b) => a.t - b.t)) {
+    const e = { t: x.t, h: x.hand || null, k: x.surface === 'rim' ? 1 : 0 };
+    if (x.weak && !e.k) e.w = 1;
     const last = out[out.length - 1];
-    if (last && x.t - last.t <= tol) {
-      if (x.hand && x.hand !== last.h) last.h = 'B';
-      if (x.surface !== 'rim') last.k = 0;
-      continue;
-    }
-    out.push({ t: x.t, h: x.hand || null, k: x.surface === 'rim' ? 1 : 0 });
+    if (last && x.t - last.t <= tol) { blendHit(last, e); continue; }
+    out.push(e);
   }
   return out;
 }
@@ -825,13 +872,13 @@ function quantizeTake(events, unit, ref) {
       let p = g.pos[k];
       if (prev && p <= prev.p) {
         if (t[k] - prev.raw > 0.3 * g.u) p = prev.p + 0.5;          // 別々の打ちが同じ位置になったら、半分うしろへ
-        else { if (e.h && e.h !== prev.h) prev.h = 'B'; if (!e.k) prev.k = 0; continue; }
+        else { blendHit(prev, e); continue; }
       }
-      kept.push({ p, raw: t[k], h: e.h, k: e.k });
+      kept.push(Object.assign({ p, raw: t[k], h: e.h, k: e.k }, e.w ? { w: 1 } : {}));
     }
     const ds = kept.map(q => nearestGap(ref, g.a + g.u * q.p, 0.07)).filter(d => d !== null);
     const adj = ds.length >= 4 && ds.length >= kept.length * 0.5 ? median(ds) : 0;
-    for (const q of kept) out.push({ t: Math.round((g.a + g.u * q.p + adj) * 1000) / 1000, h: q.h, k: q.k });
+    for (const q of kept) out.push(Object.assign({ t: Math.round((g.a + g.u * q.p + adj) * 1000) / 1000, h: q.h, k: q.k }, q.w ? { w: 1 } : {}));
   }
   return out.sort((a, b) => a.t - b.t);
 }
@@ -883,29 +930,77 @@ function applyTake(notes, taps, opt) {
   let added = 0, placed = [], rest = events;
   if (opt.mode === 'add') {   // 足すときは、いまある音の刻みに乗せる
     rest = [];
-    for (const e of events) { const t = snapToNeighbors(e.t, out, opt.unit); if (t === null) rest.push(e); else placed.push({ t, h: e.h, k: e.k }); }
+    for (const e of events) { const t = snapToNeighbors(e.t, out, opt.unit); if (t === null) rest.push(e); else placed.push(Object.assign({}, e, { t })); }
   }
   for (const x of placed.concat(quantizeTake(rest, opt.unit, ref))) {
     if (x.t < 0 || (opt.dur && x.t >= opt.dur)) continue;
     const same = out.find(n => Math.abs(n.t - x.t) < opt.unit * 0.4);
-    if (same) { if (opt.mode === 'add') { same.h = x.h; same.s = 1; if (x.k) same.k = 1; else delete same.k; } continue; }
-    out.push(x.k ? { t: x.t, s: 1, h: x.h, k: 1 } : { t: x.t, s: 1, h: x.h });
+    if (same) { if (opt.mode === 'add') { same.h = x.h; setVoice(same, x.k ? 'ka' : x.w ? 'ko' : 'don'); } continue; }
+    out.push(Object.assign({ t: x.t, s: 1, h: x.h }, x.k ? { k: 1 } : x.w ? { w: 1 } : {}));
     added++;
   }
   out.sort((a, b) => a.t - b.t);
   return { notes: out, added, shift, matched };
 }
-// 音の並びを口唱歌にする。刻み1つ以下で続く所は「ドコ」「カラ」、後が空く音は「ドン」「カッ」
+// 音の並びを口唱歌にする。刻み1つ以下で続く所は「ドコ」「カラ」、後が空く音は「ドン」「カッ」。弱打はひらがな
+const SOFT_KANA = { 'ドン': 'どん', 'ド': 'ど', 'コ': 'こ' };
 function kuchishoka(notes, unit) {
   let text = '', run = 0;
   notes.forEach((n, i) => {
     const gap = i + 1 < notes.length ? (notes[i + 1].t - n.t) / unit : Infinity;
     const last = gap > 1.25;
-    if (last && run % 2 === 0) text += n.k ? 'カッ' : 'ドン';
-    else text += n.k ? (run % 2 ? 'ラ' : 'カ') : (run % 2 ? 'コ' : 'ド');
+    const word = last && run % 2 === 0 ? (n.k ? 'カッ' : 'ドン') : n.k ? (run % 2 ? 'ラ' : 'カ') : (run % 2 ? 'コ' : 'ド');
+    text += n.w && !n.k ? SOFT_KANA[word] : word;
     if (last) { text += gap > 3.5 ? '　　' : ' '; run = 0; } else run++;
   });
   return text.trim();
+}
+// 1つの段を刻みのマスに分ける（音のあるマスと空きマス）。音と音の間は刻みの数で等分するので、速さの揺れに沿う
+function lineSlots(notes, start, end, unit, ref) {
+  const inside = [], out = [];
+  let before = null, after = null;
+  notes.forEach((n, idx) => {
+    if (n.t < start) before = n.t;
+    else if (n.t < end) inside.push({ t: n.t, idx });
+    else if (after === null) after = n.t;
+  });
+  // 空きマスを置いてよい範囲。前後の段の音のすぐ近くには作らない
+  const lo = Math.max(start, before === null ? -Infinity : before + unit * 0.6);
+  const hi = Math.min(end - 0.02, after === null ? Infinity : after - unit * 0.6);
+  const empty = t => { if (out.length < 400) out.push({ t: Math.round(t * 1000) / 1000, idx: null }); };
+  if (!inside.length) {   // 音の無い段は、その段で録音から拾えた太鼓の位置に合わせる。少なければ近くの音の刻みを引き継ぐ
+    const heard = (ref || []).filter(v => v >= start && v < end);
+    const g = heard.length >= 3 ? fitGrid(heard.slice(0, 40), unit) : null;
+    const u = g ? g.u : unit, a = g ? g.a : before !== null ? before : after !== null ? after : heard.length ? heard[0] : start;
+    for (let k = Math.ceil((lo - a) / u - 1e-6); a + k * u <= hi + 1e-6 && out.length < 400; k++) empty(a + k * u);
+    return out;
+  }
+  const first = inside[0].t, last = inside[inside.length - 1].t;
+  for (let k = Math.min(400, Math.floor((first - lo) / unit + 1e-6)); k >= 1; k--) empty(first - k * unit);
+  inside.forEach((n, i) => {
+    out.push(n);
+    const next = inside[i + 1];
+    if (!next) return;
+    const m = Math.max(1, Math.round((next.t - n.t) / unit));
+    for (let j = 1; j < m; j++) empty(n.t + (next.t - n.t) * j / m);
+  });
+  for (let k = 1; k <= 400 && last + k * unit <= hi + 1e-6; k++) empty(last + k * unit);
+  return out;
+}
+// 段 li の中の時刻 t に音を置く。置いた音がその段に残るように、前後の切れ目を寄せた段の列を返す。
+// 置けないとき（gap より近くに別の音がある・曲の外）は null
+function lineFor(notes, lines, li, t, dur, gap) {
+  if (!(t >= 0) || (dur && t >= dur) || notes.some(n => Math.abs(n.t - t) < gap)) return null;
+  const out = lines.slice(), r = v => Math.round(v * 1000) / 1000;
+  if (li > 0 && t < out[li]) {   // 前の段へはみ出す。間に前の段の音があると、その音まで移ってしまうので置けない
+    if (notes.some(n => n.t >= t && n.t < lines[li])) return null;
+    out[li] = r(Math.max(0, t - 0.03)); if (out[li] <= out[li - 1]) return null;
+  }
+  if (li + 1 < out.length && t >= out[li + 1]) {   // 次の段へはみ出す場合も同じ
+    if (notes.some(n => n.t >= lines[li + 1] && n.t <= t)) return null;
+    out[li + 1] = r(t + 0.03); if (out[li + 1] >= (li + 2 < out.length ? out[li + 2] : dur || Infinity)) return null;
+  }
+  return out;
 }
 // 段の切れ目のすぐ手前に音があれば、切れ目をその音の手前へ寄せる（段の頭の音が前の段に入らないように）
 function fitLines(lines, notes) {
@@ -977,7 +1072,7 @@ function cleanRec(s) {
   if (!dur) return null;
   const notes = s.notes.map(n => Array.isArray(n) ? { t: n[0], s: n[1], h: null } : n)
     .filter(n => n && typeof n.t === 'number' && n.t >= 0 && n.t <= dur)
-    .map(n => Object.assign({ t: n.t, s: n.s ? 1 : 0, h: ['R', 'L', 'B'].includes(n.h) ? n.h : null }, n.k ? { k: 1 } : {}))
+    .map(n => Object.assign({ t: n.t, s: n.s ? 1 : 0, h: ['R', 'L', 'B'].includes(n.h) ? n.h : null }, n.k ? { k: 1 } : n.w ? { w: 1 } : {}))
     .sort((a, b) => a.t - b.t).slice(0, 5000);
   const lines = s.lines.filter(v => typeof v === 'number' && v >= 0 && v < dur).sort((a, b) => a - b).slice(0, 999);
   if (lines[0] !== 0) lines.unshift(0);
@@ -1228,16 +1323,17 @@ window.addEventListener('pagehide', saveNow);
 const SVGNS = 'http://www.w3.org/2000/svg';
 function sv(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 const HEAD_RATIO = 0.69;   // 太鼓の大きさに対する面の半径
+const SOFT_RATIO = 0.38;   // 面の内側（角に近い方）で、弱打になる半径
 const REACH_RATIO = 1.15;  // ふちとして受け付ける外側の限り
-const G = { mode: null, W: 0, H: 0, R: 0, rot: 0 };
+const G = { mode: null, W: 0, H: 0, R: 0, rot: 0, split: false };
 const flashes = {};
 function buildDrum(host, hand) {
   const left = hand === 'L';
-  const svg = sv('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': (left ? '左' : '右') + 'の太鼓。内側が面、外側がふち' });
+  const svg = sv('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': (left ? '左' : '右') + 'の太鼓。面とふち。録音の曲では面の内側が弱打' });
   const X = x => left ? x : 200 - x;   // 右の太鼓は左右を反転した形
   const disc = r => `M${X(0)} ${200 - r}A${r} ${r} 0 0 ${left ? 1 : 0} ${X(r)} 200L${X(0)} 200Z`;
   const ring = (r1, r2) => `M${X(0)} ${200 - r2}A${r2} ${r2} 0 0 ${left ? 1 : 0} ${X(r2)} 200L${X(r1)} 200A${r1} ${r1} 0 0 ${left ? 0 : 1} ${X(0)} ${200 - r1}Z`;
-  const head = 200 * HEAD_RATIO;
+  const head = 200 * HEAD_RATIO, soft = 200 * SOFT_RATIO;
   svg.append(sv('path', { d: disc(200), style: 'fill:var(--wood-edge)' }));
   svg.append(sv('path', { d: disc(193), style: 'fill:var(--wood)' }));
   svg.append(sv('path', { d: disc(head + 20), style: 'fill:var(--skin);opacity:.78' }));
@@ -1246,17 +1342,25 @@ function buildDrum(host, hand) {
     const a = (i + 0.5) / 9 * Math.PI / 2;
     svg.append(sv('circle', { cx: X(Math.cos(a) * (head + 10)).toFixed(1), cy: (200 - Math.sin(a) * (head + 10)).toFixed(1), r: 4.6, style: 'fill:var(--tack)' }));
   }
+  svg.append(sv('path', { d: disc(soft), class: 'only-split', style: 'fill:var(--shu);opacity:.13' }));
+  svg.append(sv('path', { d: disc(soft), class: 'only-split', style: 'fill:none;stroke:var(--skin-ink);stroke-width:2;stroke-dasharray:6 5' }));
   flashes['head' + hand] = sv('path', { d: disc(head), class: 'flash' });
+  flashes['strong' + hand] = sv('path', { d: ring(soft, head), class: 'flash' });
+  flashes['soft' + hand] = sv('path', { d: disc(soft), class: 'flash' });
   flashes['rim' + hand] = sv('path', { d: ring(head, 200), class: 'flash' });
-  svg.append(flashes['head' + hand], flashes['rim' + hand]);
-  const label = (x, y, size, text, fill) => { const t = sv('text', { x: X(x), y, 'text-anchor': 'middle', 'font-size': size, style: `fill:${fill}` }); t.textContent = text; svg.append(t); };
-  label(58, 148, 34, 'ドン', 'var(--skin-ink)');
-  label(58, 179, 19, left ? '左手' : '右手', 'var(--skin-ink)');
+  svg.append(flashes['head' + hand], flashes['strong' + hand], flashes['soft' + hand], flashes['rim' + hand]);
+  const label = (x, y, size, text, fill, cls) => { const t = sv('text', Object.assign({ x: X(x), y, 'text-anchor': 'middle', 'font-size': size, style: `fill:${fill}` }, cls ? { class: cls } : {})); t.textContent = text; svg.append(t); };
+  const handName = left ? '左手' : '右手';
+  label(58, 148, 34, 'ドン', 'var(--skin-ink)', 'only-plain');
+  label(58, 179, 19, handName, 'var(--skin-ink)', 'only-plain');
+  label(74, 133, 36, '強', 'var(--skin-ink)', 'only-split');
+  label(30, 180, 27, '弱', 'var(--skin-ink)', 'only-split');
+  label(106, 189, 17, handName, 'var(--skin-ink)', 'only-split');
   label(128, 80, 22, 'カッ', 'var(--skin)');
   host.append(svg);
 }
-function flash(surface, hand) {
-  const f = flashes[(surface === 'rim' ? 'rim' : 'head') + hand];
+function flash(surface, hand, weak) {
+  const f = flashes[(surface === 'rim' ? 'rim' : !G.split ? 'head' : weak ? 'soft' : 'strong') + hand];
   f.classList.remove('hit'); void f.getBoundingClientRect(); f.classList.add('hit');
 }
 // 画面の位置を、回した後の演奏画面の中の位置に直す
@@ -1269,19 +1373,19 @@ function toStage(cx, cy) {
 function zoneAt(p) {
   const dl = Math.hypot(p.x, G.H - p.y), dr = Math.hypot(G.W - p.x, G.H - p.y);
   const hand = dl <= dr ? 'L' : 'R', d = Math.min(dl, dr);
-  if (d <= G.R * HEAD_RATIO) return { surface: 'head', hand };
+  if (d <= G.R * HEAD_RATIO) return { surface: 'head', hand, weak: G.split && d <= G.R * SOFT_RATIO };
   if (d <= G.R * REACH_RATIO) return { surface: 'rim', hand };
   return null;
 }
-function hitDrum(surface, hand, stamp) {
-  flash(surface, hand);
+function hitDrum(surface, hand, stamp, weak) {
+  flash(surface, hand, weak);
   const r = run;
   if (!r) return;
-  if (r.kind !== 'calib') tapSound(surface);
-  if (r.kind === 'practice') practiceHit(surface, hand, stamp);
+  if (r.kind !== 'calib') tapSound(surface, weak);
+  if (r.kind === 'practice') practiceHit(surface, hand, stamp, weak);
   else if (r.kind === 'record') recordHit(surface, hand, stamp);
   else if (r.kind === 'calib') calibHit(stamp);
-  else if (r.kind === 'take') takeHit(surface, hand, stamp);
+  else if (r.kind === 'take') takeHit(surface, hand, stamp, weak);
 }
 function layoutGame() {
   const box = $('gameBox'), stage = $('stage');
@@ -1308,6 +1412,8 @@ function layoutGame() {
 function openGame(mode) {
   const s = song(), practice = mode === 'practice' || mode === 'take';
   G.mode = mode;
+  G.split = practice && isRec(s) && !(mode === 'take' && takeMode === 'hand');   // 強弱を打ち分けるのは録音の曲だけ（左右だけを決める記録では分けない）
+  $('stage').classList.toggle('split', G.split);
   $('game').hidden = false;
   document.documentElement.classList.add('gaming');
   $('gOver').hidden = true; $('countin').hidden = true;
@@ -1328,21 +1434,22 @@ function closeGame() {
   document.documentElement.classList.remove('gaming');
 }
 for (const [id, hand] of [['drumL', 'L'], ['drumR', 'R']]) buildDrum($(id), hand);
-$('stage').addEventListener('pointerdown', e => {
+// 太鼓の角（弱打）を打つ指は、切り欠きよけの余白に出ることがあるので、演奏の画面の全体で受ける
+$('game').addEventListener('pointerdown', e => {
   if (e.target.closest('button, .goverlay')) return;
   e.preventDefault();
   const z = zoneAt(toStage(e.clientX, e.clientY));
   if (!z) return;
   const now = performance.now();
-  hitDrum(z.surface, z.hand, (e.timeStamp > 0 && Math.abs(now - e.timeStamp) < 1000) ? e.timeStamp : now);
+  hitDrum(z.surface, z.hand, (e.timeStamp > 0 && Math.abs(now - e.timeStamp) < 1000) ? e.timeStamp : now, z.weak);
 });
-$('stage').addEventListener('touchstart', e => { if (!e.target.closest('button, .goverlay')) e.preventDefault(); }, { passive: false });
+$('game').addEventListener('touchstart', e => { if (!e.target.closest('button, .goverlay')) e.preventDefault(); }, { passive: false });
 $('game').addEventListener('contextmenu', e => e.preventDefault());
-function tapSound(surface) {
+function tapSound(surface, weak) {
   if (!S.set.tapSound || !ensureAudio()) return;
   const s = song();   // 録音の曲では、録音から切り出した大太鼓の音で鳴らす
-  if (surface !== 'rim' && isRec(s) && decoded && decoded.id === s.audioId && decoded.drum) playBuffer(decoded.drum, master, ac.currentTime, 0.9);
-  else synth(ac, master, noiseBuf, surface === 'rim' ? 'ka' : 'don', ac.currentTime);
+  if (surface !== 'rim' && isRec(s) && decoded && decoded.id === s.audioId && decoded.drum) playBuffer(decoded.drum, master, ac.currentTime, weak ? 0.4 : 0.95);
+  else synth(ac, master, noiseBuf, surface === 'rim' ? 'ka' : weak ? 'ko' : 'don', ac.currentTime);
 }
 
 /* ---------- 録音の曲: 音の保存と準備（音は端末の中だけに置く） ---------- */
@@ -1413,7 +1520,7 @@ function playBuffer(buf, out, t, gain) {
 }
 // お手本の太鼓の音（面は録音の大太鼓。無い曲と、ふちは合成の音）
 function playDrum(a, role, out, t) {
-  if (role !== 'ka' && a.drum) playBuffer(a.drum, out, t, role === 'don' ? 0.9 : 0.55);
+  if (role !== 'ka' && a.drum) playBuffer(a.drum, out, t, role === 'don' ? 0.95 : 0.4);
   else synth(ac, out, noiseBuf, role, t);
 }
 // 区間の音を、周回ごとに予約する
@@ -1510,7 +1617,7 @@ function refreshPractice() {
   note.hidden = !(s.note || rec);
   note.firstElementChild.textContent = !rec ? (s.note || '')
     : s.raw ? (s.notes.length ? '読み込んだ録音の曲です。太鼓は「曲を作る」で、録音を流しながら叩いて直せます。' : 'まだ太鼓が入っていません。「曲を作る」で、録音を流しながら叩いて記録してください。')
-      : '録音から作った曲です。小さい丸は自動で拾って自信が低い音です。自分の叩き方にするには、「曲を作る」で録音を流しながら叩いて記録してください。';
+      : '録音から作った曲です。小さい丸は弱打です（自動で拾って自信が低い音も小さい丸です）。自分の叩き方にするには、「曲を作る」で叩いて記録するか、マス目で直してください。';
   note.lastElementChild.hidden = !s.url;
   if (s.url) note.lastElementChild.href = s.url;
   $('speed').value = S.set.speed;
@@ -1530,17 +1637,22 @@ function refreshPractice() {
 function renderLines(host, lines, div, opt = {}) {
   host.replaceChildren(...lines.map((ln, li) => lineEl(ln, li, div, opt)));
 }
-const kuchiOf = (s, ln) => s.unit && ln.cells.length ? kuchishoka(ln.cells.map(c => ({ t: c.at, k: c.role === 'ka' })), s.unit) : '';
-function recLineEl(ln, li, opt) {
+const kuchiOf = (s, ln) => s.unit && ln.cells.length ? kuchishoka(ln.cells.map(c => ({ t: c.at, k: c.role === 'ka', w: c.role === 'ko' })), s.unit) : '';
+// 段の中の音を、時間の位置に丸で並べる
+function stripOf(ln, li) {
   const strip = el('div', { class: 'strip' }), len = Math.max(0.1, ln.end - ln.start);
   const left = spreadMarks(ln.cells.map(c => 3 + 94 * (c.at - ln.start) / len), 5.8, 2.5, 97.5);
   ln.cells.forEach((c, ci) => {
-    const dot = el('div', { class: 'cell ' + c.role + (c.hand ? ' fixed' : ''), 'data-li': li, 'data-ci': ci },
+    const dot = el('div', { class: 'cell ' + c.role + (c.hand ? ' fixed' : ''), 'data-li': li, 'data-ci': ci, 'data-idx': c.idx },
       el('span', { class: 'kana', text: c.role === 'ka' ? '○' : '●' }),
       el('span', { class: 'hand', text: (S.set.showHands && c.hand) ? HAND_JA[c.hand] : '' }));
     dot.style.left = left[ci] + '%';
     strip.append(dot);
   });
+  return strip;
+}
+function recLineEl(ln, li, opt) {
+  const strip = stripOf(ln, li);
   const out = opt.range && (li < opt.range.from || li > opt.range.to);
   const no = el(opt.onNo ? 'button' : 'span', { class: 'no', text: (li + 1) + '段' });
   if (opt.onNo) { no.type = 'button'; no.addEventListener('click', () => opt.onNo(li)); }
@@ -1626,7 +1738,7 @@ function ensureNotes(r, until) {
   while ((r.loop || r.passes < 1) && r.t0 + r.passes * r.tl.dur <= until) {
     for (const c of r.tl.cells) {
       if (!isHit(c.role)) continue;
-      r.notes.push({ t: r.t0 + r.passes * r.tl.dur + c.t, win: c.win, li: c.li, ci: c.ci, pass: r.passes, surface: c.role === 'ka' ? 'rim' : 'head', hand: c.hand, res: null, missed: false });
+      r.notes.push({ t: r.t0 + r.passes * r.tl.dur + c.t, win: c.win, li: c.li, ci: c.ci, pass: r.passes, surface: c.role === 'ka' ? 'rim' : 'head', hand: c.hand, power: c.power || null, res: null, missed: false });
     }
     r.passes++;
   }
@@ -1676,7 +1788,7 @@ function setFeedback(text, cls) {
   clearTimeout(setFeedback.timer);
   setFeedback.timer = setTimeout(() => { f.textContent = ''; }, 900);
 }
-function practiceHit(surface, hand, stamp) {
+function practiceHit(surface, hand, stamp, weak) {
   const r = run;
   if (!r.judge) return;
   const t = perfToAudio(stamp) - S.set.offsetMs / 1000;
@@ -1684,7 +1796,7 @@ function practiceHit(surface, hand, stamp) {
   if (!r.loop && t > r.t0 + r.tl.dur + r.win) return;
   r.tapCount++;
   ensureNotes(r, t + r.tl.beat * 2);
-  const m = matchTap(r.notes, { t, surface, hand });
+  const m = matchTap(r.notes, { t, surface, hand, power: surface === 'rim' || !G.split ? null : weak ? 'weak' : 'strong' });
   if (!m) { r.extra++; r.combo = 0; showCombo(r); setFeedback('よけいな1打', 'bad'); return; }
   if (m.dup) return;
   const res = m.note.res, ms = Math.round(res.d * 1000), sign = ms > 0 ? '+' : '';
@@ -1693,6 +1805,7 @@ function practiceHit(surface, hand, stamp) {
   showCombo(r);
   if (!res.surfaceOk) setFeedback('不可　そこは「' + (m.note.surface === 'rim' ? 'ふち' : '面') + '」', 'bad');
   else if (S.set.judgeHands && !res.handOk) setFeedback('そこは「' + HAND_JA[m.note.hand] + '手」', 'near');
+  else if (!res.powerOk) setFeedback((res.timing === 'perfect' ? '良' : '可') + '　そこは「' + (m.note.power === 'weak' ? '弱く' : '強く') + '」', 'near');
   else if (res.timing === 'perfect') setFeedback('良　' + sign + ms + 'ms', 'perfect');
   else setFeedback('可　' + (res.timing === 'early' ? 'はやい ' : 'おそい ') + sign + ms + 'ms', 'near');
 }
@@ -1703,6 +1816,7 @@ function showResult(r) {
   const pct = Math.round(s.correct / s.total * 100);
   const tally = ['良 ' + s.perfect, '可 ' + (s.early + s.late) + '（はやい' + s.early + '・おそい' + s.late + '）', '不可 ' + (s.miss + s.surface) + '（抜け' + s.miss + '・面とふち' + s.surface + '）', 'よけいな打ち ' + s.extra, '最大 ' + r.maxCombo + ' コンボ'];
   if (S.set.judgeHands) tally.push('左右の間違い ' + s.hand);
+  if (r.notes.some(n => n.power)) tally.push('強弱のちがい ' + s.power);
   const lean = s.matched < 3 ? '' : Math.abs(s.meanMs) <= 25 ? '全体の間合いは合っています。' : '全体に ' + Math.abs(s.meanMs) + 'ms ' + (s.meanMs > 0 ? '遅め' : '早め') + 'です。';
   box.replaceChildren(
     el('h2', { text: '今回の結果' }),
@@ -1743,7 +1857,7 @@ const g2 = canvas.getContext('2d');
 let laneW = 0, laneH = 112, colors = {};
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ['ink', 'sub', 'line', 'shu', 'ai', 'ok', 'warn', 'ng', 'panel', 'hl']) colors[k] = cs.getPropertyValue('--' + k).trim();
+  for (const k of ['ink', 'sub', 'line', 'shu', 'shu-soft', 'ai', 'ok', 'warn', 'ng', 'panel', 'hl']) colors[k] = cs.getPropertyValue('--' + k).trim();
 }
 function sizeLane() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
@@ -1778,15 +1892,16 @@ function drawLane(r, now) {
         if (cell.lineStart) { g2.fillStyle = c.sub; g2.font = '10px sans-serif'; g2.textAlign = 'right'; g2.fillText((cell.li + 1) + '段', x - 11, 9); g2.textAlign = 'center'; }
       }
       const n = judged.get(p + ':' + cell.li + ':' + cell.ci);
-      const state = !n ? null : n.res ? (!n.res.surfaceOk ? 'ng' : n.res.timing === 'perfect' ? 'ok' : 'warn') : n.missed && r.tapCount ? 'ng' : null;
+      const state = !n ? null : n.res ? (!n.res.surfaceOk ? 'ng' : n.res.timing === 'perfect' && n.res.powerOk ? 'ok' : 'warn') : n.missed && r.tapCount ? 'ng' : null;
       if (!r.show) {   // 暗譜: 打った結果の印だけを出す
         if (state) { g2.fillStyle = c[state]; g2.beginPath(); g2.arc(x, mid, 8, 0, Math.PI * 2); g2.fill(); }
         continue;
       }
       if (isHit(cell.role)) {
-        const rad = (cell.role === 'don' ? 19 : cell.role === 'ko' ? 14 : 15) * size;
+        const rad = (cell.role === 'don' ? 20 : cell.role === 'ko' ? 12.5 : 15) * size;
         g2.beginPath(); g2.arc(x, mid, rad, 0, Math.PI * 2);
         if (cell.role === 'ka') { g2.fillStyle = c.panel; g2.fill(); g2.lineWidth = 5; g2.strokeStyle = c.ai; g2.stroke(); }
+        else if (cell.role === 'ko') { g2.fillStyle = c['shu-soft']; g2.fill(); g2.lineWidth = 3; g2.strokeStyle = c.shu; g2.stroke(); }   // 弱打は薄い丸（直す画面と同じ見た目）
         else { g2.fillStyle = c.shu; g2.fill(); }
         if (state) { g2.beginPath(); g2.arc(x, mid, rad + 4, 0, Math.PI * 2); g2.lineWidth = 3.5; g2.strokeStyle = c[state]; g2.stroke(); }
         g2.fillStyle = c.ink; g2.font = '15px "Dela Gothic One", sans-serif'; g2.fillText(cell.text, x, laneH - 15);
@@ -1821,66 +1936,233 @@ function refreshEditor() {
   if (rec) refreshRecEditor(); else refreshPreview();
 }
 /* ---------- 録音の曲: 叩いて記録する・直す ---------- */
-let takeMode = 'replace', chipTool = 'hand';
+let takeMode = 'replace';
 let take = null;   // 直前の記録（元に戻す・そろえ直しに使う）
+// 手で直した後は、そろえ直すと直した所が消えるので、記録の欄の「元に戻す」「そろえ直す」は使えなくする
+const touched = s => { if (take && take.songId === s.id) take.edited = true; };
+// 直している場所: 開いている段 li・選んでいるマスの時刻 t・細かいマス fine・案内の言葉 msg
+const edit = { song: '', li: null, t: null, fine: false, msg: '' };
+const past = new Map();   // 曲ごとの「元に戻す・やり直す」（開いている間だけ覚える）
+const pastOf = s => { if (!past.has(s.id)) past.set(s.id, { undo: [], redo: [] }); return past.get(s.id); };
+const snapOf = s => ({ notes: clone(s.notes), lines: s.lines.slice(), unit: s.unit });
+function remember(s, before) { const h = pastOf(s); h.undo.push(before); if (h.undo.length > 100) h.undo.shift(); h.redo.length = 0; }
+function stepPast(kind, s = song()) {   // 'undo' か 'redo'
+  const h = pastOf(s);
+  if (!h[kind].length) return;
+  if (run && run.kind !== 'loop') stopRun('user');
+  h[kind === 'undo' ? 'redo' : 'undo'].push(snapOf(s));
+  const v = h[kind].pop();
+  touched(s); edit.msg = kind === 'undo' ? '1つ前に戻しました' : 'やり直しました';
+  s.notes = v.notes; s.lines = v.lines; s.unit = v.unit;
+  save(); refreshRecEditor(); refreshPractice();
+}
+// マスの長さ（秒）。細かいマスはその半分
+const slotUnit = s => songUnit(s, s.unit, []) / (edit.fine ? 2 : 1);
+// 開いている段のマスと、選んでいるマスの番号（選んでいなければ -1）
+function openSlots(s) {
+  const lines = recLines(s), li = edit.li;
+  if (li === null || !lines[li]) return { slots: [], at: -1 };
+  const slots = lineSlots(s.notes, lines[li].start, lines[li].end, slotUnit(s), (s.ref || []).map(r => r[0]));
+  let at = -1;
+  if (edit.t !== null) slots.forEach((v, i) => { if (Math.abs(v.t - edit.t) < slotUnit(s) * 0.5 && (at < 0 || Math.abs(v.t - edit.t) < Math.abs(slots[at].t - edit.t))) at = i; });
+  return { slots, at };
+}
+const VOICE_NAME = { don: '強いドン', ko: '弱いドン', ka: 'カッ' };
 // この曲の刻み（秒）。前に決めたもの → 録音の太鼓の音から → 叩いた間隔から、の順で決める
 function songUnit(s, unit, taps) {
   return unit || estimateUnit((s.ref || []).map(r => r[0])) || estimateUnit(mergeTaps(taps, 0.04).map(e => e.t)) || Math.min(0.3, Math.max(0.12, s.beat / 2));
 }
+function slotButton(s, li, sl, i, selected) {
+  const n = sl.idx === null ? null : s.notes[sl.idx], v = n ? noteVoice(n) : null;
+  return el('button', {
+    type: 'button', class: 'slot ' + (v ? v + (n.s ? '' : ' unsure') : 'rest') + (Math.floor(i / 4) % 2 ? ' alt' : '') + (selected ? ' sel' : ''),
+    'data-t': sl.t, 'data-idx': n ? sl.idx : '', 'aria-pressed': String(selected),
+    'aria-label': (i + 1) + 'マス目 ' + (n ? VOICE_NAME[v] + (n.h ? ' ' + HAND_JA[n.h] : '') : '空き'),
+    onclick: () => tapSlot(sl.t)
+  }, el('b', { text: n ? VOICE_TEXT[v] : '' }), el('small', { text: n && n.h ? HAND_JA[n.h] : '' }));
+}
+// 選んだマスを直すボタンの並び
+function editPanel(s, slots, at) {
+  const sl = at < 0 ? null : slots[at], n = sl && sl.idx !== null ? s.notes[sl.idx] : null, v = n ? noteVoice(n) : null, h = pastOf(s);
+  const button = (props, on, enabled, ...kids) => {
+    const b = el('button', Object.assign({ type: 'button', onclick: on }, props), ...kids);
+    b.disabled = !enabled;
+    return b;
+  };
+  const tool = (act, text, on, enabled, pressed) => button(Object.assign({ class: 'btn small', 'data-ed': act, text }, pressed === undefined ? {} : { 'aria-pressed': String(pressed) }), on, enabled);
+  const looping = !!run && run.kind === 'loop';
+  const state = edit.msg || (n ? (at + 1) + 'マス目: ' + VOICE_NAME[v] + '・' + (n.h ? HAND_JA[n.h] + '手' : '手は未定') + (n.s ? '' : '（自動で拾った音）')
+    : sl ? (at + 1) + 'マス目は空き。種類を押すと音を足せます' : 'マスを押して選びます');
+  return el('div', { class: 'edpanel' + (sl ? '' : ' idle') },
+    el('p', { class: 'state', role: 'status', text: state }),
+    el('div', { class: 'seg seg3 kinds', role: 'group', 'aria-label': '音の種類' }, ...['don', 'ko', 'ka'].map(k =>
+      button({ class: 'k-' + k, 'data-voice': k, 'aria-pressed': String(v === k) }, () => chooseVoice(k), !!sl, el('i'), VOICE_NAME[k]))),
+    el('div', { class: 'seg hands', role: 'group', 'aria-label': 'どちらの手' }, ...['L', 'R', 'B', ''].map(k =>
+      button({ 'data-hand': k, 'aria-pressed': String(!!n && (n.h || '') === k), text: k ? HAND_JA[k] + '手' : '決めない' }, () => chooseHand(k || null), !!n))),
+    el('div', { class: 'row moves' },
+      tool('prev', '◀ 前へ', () => moveSelected(-1), !!n),
+      tool('next', '後ろへ ▶', () => moveSelected(1), !!n),
+      tool('del', '消す', deleteSelected, !!n)),
+    el('div', { class: 'row tools' },
+      tool('undo', '元に戻す', () => stepPast('undo'), h.undo.length > 0),
+      tool('redo', 'やり直す', () => stepPast('redo'), h.redo.length > 0),
+      tool('loop', looping ? '■ 止める' : '▶ くり返し', () => loopLine(edit.li), true, looping),
+      tool('fine', '細かいマス', () => { edit.fine = !edit.fine; edit.msg = ''; refreshRecEditor(); }, true, edit.fine)));
+}
 function refreshRecEditor() {
   const s = song(), lines = recLines(s), n = lines.length;
+  if (edit.song !== s.id) Object.assign(edit, { song: s.id, li: null, t: null, msg: '' });
+  if (edit.li !== null && edit.li >= n) edit.li = null;
   for (const [sel, def] of [[$('hFrom'), 0], [$('hTo'), Math.min(3, n - 1)]]) {
     const cur = sel.dataset.song === s.id ? Math.min(Number(sel.value), n - 1) : def;
     sel.replaceChildren(...lines.map((ln, i) => el('option', { value: i, text: (i + 1) + '段目（' + mmss(ln.start) + '）' })));
     sel.value = String(cur); sel.dataset.song = s.id;
   }
   for (const b of $('hMode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === takeMode));
-  for (const b of $('hTool').children) b.setAttribute('aria-pressed', String(b.dataset.tool === chipTool));
   $('hTrackBox').hidden = !!s.raw;
   $('hGo').textContent = takeMode === 'hand' ? '打って左右を決める' : '叩いて記録する';
   const mine = !!take && take.songId === s.id;
   $('hDone').hidden = !mine;
   $('hRefit').hidden = !mine || take.opt.mode === 'hand';
-  const rim = s.notes.filter(x => x.k).length, done = s.notes.filter(x => x.h).length, weak = s.notes.filter(x => !x.s).length;
-  $('hCount').textContent = '太鼓の音 ' + s.notes.length + '個（ドン ' + (s.notes.length - rim) + '・カッ ' + rim + '／左右を決めた音 ' + done + '個' + (weak ? '／点線は自動で拾って自信が低い音 ' + weak + '個' : '') + '）';
+  for (const id of ['hUndo', 'hFiner', 'hCoarser']) $(id).disabled = mine && !!take.edited;
+  const count = v => s.notes.filter(x => noteVoice(x) === v).length, hands = s.notes.filter(x => x.h).length, unsure = s.notes.filter(x => !x.s).length;
+  $('hCount').textContent = '太鼓の音 ' + s.notes.length + '個（強 ' + count('don') + '・弱 ' + count('ko') + '・カッ ' + count('ka') + '／左右を決めた音 ' + hands + '個' + (unsure ? '／点線は自動で拾って自信が低い音 ' + unsure + '個' : '') + '）';
   $('hAuto').hidden = !!s.raw;
   $('hList').replaceChildren(...lines.map((ln, li) => {
-    const chips = ln.cells.map(c => {
-      const note = s.notes[c.idx];
-      return el('button', {
-        type: 'button', class: 'chip' + (note.s ? '' : ' weak') + (note.k ? ' ka' : '') + (c.hand ? ' set' : '') + (chipTool === 'del' ? ' del' : ''), 'data-idx': c.idx,
-        onclick: () => tapChip(c.idx)
-      }, el('b', { text: chipTool === 'del' ? '✕' : c.hand ? HAND_JA[c.hand] : '－' }), el('small', { text: (note.k ? 'カッ ' : 'ドン ') + (c.at - ln.start).toFixed(1) }));
-    });
-    const words = kuchiOf(s, ln);
-    return el('div', { class: 'rline' },
-      el('div', { class: 'rhead' }, el('span', { text: (li + 1) + '段目　' + mmss(ln.start) }),
-        el('button', { type: 'button', class: 'btn small', 'data-act': 'play', text: '▶ 聞く', onclick: () => playRange(li, li) }),
-        el('button', { type: 'button', class: 'btn small', 'data-act': 'take', text: '叩く', onclick: () => takeLine(li) }),
-        el('button', { type: 'button', class: 'btn small', 'data-act': 'alt', text: '右左交互', onclick: () => alternate(li) })),
-      words ? el('div', { class: 'kuchi', text: words }) : null,
-      el('div', { class: 'chips' }, ...chips));
+    const open = edit.li === li, words = kuchiOf(s, ln);
+    const head = el('div', { class: 'rhead' }, el('span', {}, (li + 1) + '段目', el('small', { text: mmss(ln.start) })),
+      el('button', { type: 'button', class: 'btn small', 'data-act': 'play', text: '▶ 聞く', onclick: () => playRange(li, li) }),
+      el('button', { type: 'button', class: 'btn small', 'data-act': 'take', text: '叩く', onclick: () => takeLine(li) }),
+      el('button', { type: 'button', class: 'btn small', 'data-act': 'alt', text: '右左交互', onclick: () => alternate(li) }),
+      el('button', { type: 'button', class: 'btn small' + (open ? ' primary' : ''), 'data-act': 'edit', 'aria-expanded': String(open), text: open ? '閉じる' : '直す', onclick: () => openLine(open ? null : li) }));
+    const kuchi = words ? el('div', { class: 'kuchi', text: words }) : null;
+    const kids = [head];
+    if (open) {
+      const { slots, at } = openSlots(s);
+      kids.push(el('div', { class: 'grid' }, ...slots.map((sl, i) => slotButton(s, li, sl, i, i === at))), kuchi, editPanel(s, slots, at));
+    } else kids.push(kuchi, el('div', { class: 'peekline', onclick: () => openLine(li) }, stripOf(ln, li)));
+    return el('div', { class: 'rline' + (open ? ' open' : ''), 'data-li': li }, ...kids);
   }));
+}
+function openLine(li) {
+  if (run && run.kind === 'loop' && run.li !== li) stopRun('switch');
+  Object.assign(edit, { li, t: null, msg: '' });
+  // 最初に押した音から録音の大太鼓で鳴るように、段を開いたときに音を用意する
+  if (li !== null && S.set.tapSound && ensureAudio()) loadRec(song()).catch(() => {});
+  refreshRecEditor();
+  const row = li === null ? null : $('hList').querySelector('.rline.open');
+  if (row) row.scrollIntoView({ block: 'start' });
+}
+// 直すときに、その音を1つ鳴らして確かめられるようにする
+function previewVoice(v) {
+  if (!S.set.tapSound || !ensureAudio()) return;
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+  tapSound(v === 'ka' ? 'rim' : 'head', v === 'ko');
+}
+function revealSelected() {
+  for (let k = 0; k < 4; k++) {   // 固定した欄は寄せると位置が変わるので、隠れなくなるまで数回
+    const sel = $('hList').querySelector('.slot.sel'), panel = $('hList').querySelector('.edpanel'), y = window.scrollY;
+    if (!sel || !panel) return;
+    const a = sel.getBoundingClientRect(), under = a.bottom + 6 - panel.getBoundingClientRect().top;
+    const by = a.top < 0 ? a.top - 6 : under > 0 ? under : 0;
+    if (!by) return;
+    window.scrollBy(0, by);
+    if (window.scrollY === y) return;
+  }
+}
+function tapSlot(t) {
+  edit.t = t; edit.msg = '';
+  const n = song().notes.find(x => Math.abs(x.t - t) < 0.0005);
+  if (n && !(run && run.kind === 'loop')) previewVoice(noteVoice(n));
+  refreshRecEditor(); revealSelected();
+}
+// 選んでいるマスを直す。change は直せないとき理由の言葉を返す
+function editSlot(change) {
+  const s = song(), { slots, at } = openSlots(s);
+  if (at < 0) return false;
+  const before = snapOf(s);
+  if (run && run.kind !== 'loop') stopRun('user');
+  edit.msg = '';
+  const why = change(s, slots[at], slots, at);
+  if (why) { edit.msg = why; refreshRecEditor(); return false; }
+  if (JSON.stringify(snapOf(s)) === JSON.stringify(before)) { refreshRecEditor(); return true; }   // 何も変わらない押し方は、元に戻すの回数に数えない
+  touched(s); remember(s, before); save(); refreshRecEditor(); refreshPractice(); revealSelected();
+  return true;
+}
+const tooClose = s => Math.max(0.04, songUnit(s, s.unit, []) * 0.3);   // これより近い2つの音は置かない
+function chooseVoice(v) {
+  const done = editSlot((s, sl) => {
+    if (sl.idx !== null) { setVoice(s.notes[sl.idx], v); return; }
+    const lines = lineFor(s.notes, s.lines, edit.li, sl.t, s.dur, tooClose(s));
+    if (!lines) return 'となりの音に近すぎて、ここには足せません';
+    s.notes.push(setVoice({ t: sl.t, s: 1, h: null }, v));
+    s.notes.sort((a, b) => a.t - b.t);
+    s.lines = lines;
+  });
+  if (done && !(run && run.kind === 'loop')) previewVoice(v);
+}
+function chooseHand(h) { editSlot((s, sl) => { if (sl.idx !== null) s.notes[sl.idx].h = h; }); }
+function moveSelected(dir) {
+  editSlot((s, sl, slots, at) => {
+    if (sl.idx === null) return;
+    const next = slots[at + dir], t = next ? next.t : Math.round((sl.t + dir * slotUnit(s)) * 1000) / 1000;
+    const rest = s.notes.filter((_, i) => i !== sl.idx), lines = lineFor(rest, s.lines, edit.li, t, s.dur, tooClose(s));
+    if (!lines) return next && next.idx !== null ? 'となりのマスには、もう音があります' : 'これ以上は動かせません';
+    rest.push(Object.assign(confirmNote(s.notes[sl.idx]), { t }));
+    s.notes = rest.sort((a, b) => a.t - b.t);
+    s.lines = lines;
+    edit.t = t;
+  });
+}
+function deleteSelected() { editSlot((s, sl) => { if (sl.idx !== null) s.notes.splice(sl.idx, 1); }); }
+// 開いている段を、録音に太鼓を重ねてくり返し流す。直した内容は、次に鳴る音からそのまま反映される
+async function loopLine(li) {
+  if (run && run.kind === 'loop') { stopRun('user'); return; }
+  stopRun('switch');
+  const s = song(), line = recLines(s)[li];
+  if (!line) return;
+  const speed = Number($('hSpeed').value), tl = { start: line.start, end: line.end, speed, dur: (line.end - line.start) / speed };
+  const rec = await prepareRec(s, 'orig', tl);
+  if (!rec || song() !== s || edit.li !== li) return;
+  const audio = loopSegment(rec.seg, tl.dur);
+  await startRun({
+    kind: 'loop', li, songId: s.id, beat: s.beat / speed, countBeats: 0, loop: true, segPass: 0, sched: 0, endK: 0, timeOf() { return Infinity; }, playAt() {},
+    onPump(r, horizon) {
+      audio(r, horizon);
+      const upto = ac.currentTime + 0.2;
+      for (const n of s.notes) {
+        if (n.t < tl.start || n.t >= tl.end) continue;
+        const off = (n.t - tl.start) / tl.speed;
+        for (let k = Math.max(0, Math.ceil((r.sched - r.t0 - off) / tl.dur)); r.t0 + k * tl.dur + off < upto; k++) playDrum(rec.a, noteVoice(n), r.bus, Math.max(ac.currentTime, r.t0 + k * tl.dur + off));
+      }
+      r.sched = upto;
+    },
+    onFrame(r, heard) {
+      const pos = heard - r.t0, at = pos < 0 ? -1 : tl.start + (pos % tl.dur) * tl.speed;
+      let on = null;
+      const all = $('hList').querySelectorAll('.slot');
+      for (const b of all) if (Number(b.dataset.t) <= at + 0.005) on = b;
+      all.forEach(b => b.classList.toggle('play', b === on));
+    },
+    onStop() { if (!$('tab-edit').hidden && isRec()) refreshRecEditor(); }
+  });
+  refreshRecEditor();
 }
 function restoreSong(s, before) {
   stopRun('user');
   s.notes = before.notes; s.lines = before.lines; s.unit = before.unit;
   save(); refreshRecEditor(); refreshPractice();
 }
-// 直した内容を保存して、元に戻せるようにする
+// 直した内容を保存して、元に戻せるようにする（まとめて直すボタン用）
 function editNotes(message, change) {
-  const s = song(), before = { notes: clone(s.notes), lines: s.lines.slice(), unit: s.unit };
+  const s = song(), before = snapOf(s);
   stopRun('user');
-  take = null;
+  touched(s); edit.msg = '';
   change(s.notes);
   s.lines = fitLines(s.lines, s.notes);
+  remember(s, before);
   save(); refreshRecEditor(); refreshPractice();
-  if (message) toast(message, () => restoreSong(s, before));
-}
-function tapChip(idx) {
-  if (chipTool === 'del') { editNotes('音を1つ消しました', notes => { notes.splice(idx, 1); }); return; }
-  if (chipTool === 'kind') { editNotes('', notes => { const n = notes[idx]; if (n.k) delete n.k; else n.k = 1; n.s = 1; }); return; }
-  editNotes('', notes => { const h = notes[idx].h; notes[idx].h = h === null ? 'R' : h === 'R' ? 'L' : h === 'L' ? 'B' : null; });
+  if (message) toast(message, () => stepPast('undo', s));
 }
 function alternate(li) {
   const ids = recLines(song())[li].cells.map(c => c.idx);
@@ -1892,7 +2174,7 @@ async function playRange(from, to) {
   const s = song(), tl = buildRecTimeline(recLines(s), from, to, { speed: Number($('hSpeed').value), beat: s.beat });
   const rec = await prepareRec(s, 'orig', tl);
   if (!rec || song() !== s) return;
-  const chips = () => $('hList').querySelectorAll('.chip');
+  const marks = () => $('hList').querySelectorAll('[data-idx]');
   startRun({
     kind: 'listen', beat: tl.beat, countBeats: 0, loop: false, segPass: 0, onPump: loopSegment(rec.seg, tl.dur), endK: tl.cells.length,
     timeOf(k) { return k < tl.cells.length ? this.t0 + tl.cells[k].t : Infinity; },
@@ -1901,10 +2183,10 @@ async function playRange(from, to) {
       const pos = heard - r.t0;
       let on = null;
       for (const c of tl.cells) if (c.t <= pos && pos < c.t + 0.18) on = String(c.idx);
-      chips().forEach(e => e.classList.toggle('on', e.dataset.idx === on));
+      marks().forEach(e => e.classList.toggle('on', e.dataset.idx === on));
       if (pos > tl.dur + 0.2) stopRun('end');
     },
-    onStop() { chips().forEach(e => e.classList.remove('on')); }
+    onStop() { marks().forEach(e => e.classList.remove('on')); }
   });
 }
 function takeLine(li) {
@@ -1957,11 +2239,12 @@ function takeFrame(r, heard) {
   if (rel > tl.dur + 0.4) { stopRun('end'); return; }
   drawLane(r, heard);
 }
-function takeHit(surface, hand, stamp) {
+function takeHit(surface, hand, stamp, weak) {
   const r = run, tl = r.tl, t = perfToAudio(stamp) - S.set.offsetMs / 1000 - r.t0;
   if (t < -0.2 || t > tl.dur + 0.3) return;
-  r.taps.push({ t, hand, surface });
-  const word = (surface === 'rim' ? 'カッ' : 'ドン') + '　' + HAND_JA[hand];
+  r.taps.push({ t, hand, surface, weak: !!weak });
+  const voice = surface === 'rim' ? 'ka' : weak ? 'ko' : 'don';
+  const word = (voice === 'ka' ? 'カッ' : VOICE_NAME[voice]) + '　' + HAND_JA[hand];
   if (r.mode === 'hand') {   // 打った手を、近くの音にすぐ出す
     let best = null;
     for (const c of tl.cells) { const d = Math.abs(c.t - t); if (d < 0.2 && (!best || d < Math.abs(best.t - t))) best = c; }
@@ -1972,7 +2255,7 @@ function takeHit(surface, hand, stamp) {
   const at = tl.start + t * tl.speed;
   let li = r.from;
   while (li < r.to && at >= r.lines[li + 1].start) li++;
-  const role = surface === 'rim' ? 'ka' : 'don', cells = view.lines[li].cells;
+  const role = voice, cells = view.lines[li].cells;
   cells.push({ text: '', role, hand, auto: null, at, idx: -1 });
   cells.sort((a, b) => a.at - b.at);
   tl.cells.push({ li, ci: -1, t, at, idx: -1, role, text: '', hand, onBeat: false, lineStart: false, win: 0.1 });
@@ -1983,13 +2266,15 @@ function takeStopped(r, reason) {
   closeGame(); view.nowLi = null; view.onCell = null;
   const s = song(), tl = r.tl;
   if (!r.taps.length) { refreshPractice(); toast('打った音がありませんでした。何も変えていません'); return; }
-  const taps = r.taps.map(x => ({ t: tl.start + x.t * tl.speed, hand: x.hand, surface: x.surface }));
+  const taps = r.taps.map(x => ({ t: tl.start + x.t * tl.speed, hand: x.hand, surface: x.surface, weak: x.weak }));
   let end = tl.end;
   if (reason !== 'end') {   // 途中でやめたら、やめた所までを置きかえる
     const stopped = tl.start + (perfToAudio(performance.now()) - r.t0) * tl.speed;
     end = Math.min(tl.end, Math.max(stopped, taps[taps.length - 1].t + 0.05));
   }
   take = { songId: s.id, taps, factor: 1, opt: { mode: r.mode, start: tl.start, end, speed: tl.speed, from: r.from, to: r.to }, before: { notes: clone(s.notes), lines: s.lines.slice(), unit: s.unit } };
+  remember(s, take.before); take.mark = pastOf(s).undo.length - 1;
+  Object.assign(edit, { song: s.id, li: r.from, t: null, msg: '' });   // 記録した最初の段を開いて、すぐ直せるようにする
   commitTake();
   if (!document.hidden) { showTab('edit'); $('hDone').scrollIntoView({ block: 'center' }); }
 }
@@ -2016,7 +2301,7 @@ function commitTake() {
 }
 $('hGo').addEventListener('click', startTake);
 $('hMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { takeMode = b.dataset.mode; refreshRecEditor(); } });
-$('hTool').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chipTool = b.dataset.tool; refreshRecEditor(); } });
+$('hEdit').addEventListener('click', () => { if (take) openLine(take.opt.from); });
 $('hAll').addEventListener('click', () => { $('hTo').value = String(song().lines.length - 1); });
 $('hPlay').addEventListener('click', () => { if (take) playRange(take.opt.from, take.opt.to); });
 $('hNext').addEventListener('click', () => {
@@ -2030,7 +2315,8 @@ $('hNext').addEventListener('click', () => {
 });
 $('hUndo').addEventListener('click', () => {
   if (!take) return;
-  const s = S.songs.find(x => x.id === take.songId), before = take.before;
+  const s = S.songs.find(x => x.id === take.songId), before = take.before, h = pastOf(s);
+  h.undo.length = Math.max(0, take.mark); h.redo.length = 0;
   take = null;
   restoreSong(s, before);
   toast('記録する前に戻しました');
@@ -2426,13 +2712,13 @@ const peekOn = on => { const masked = !on && !STEPS[S.set.step].show; $('sheet')
 $('peek').addEventListener('pointerdown', e => { e.preventDefault(); peekOn(true); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('peek').addEventListener(ev, () => peekOn(false));
 
-// パソコンで確かめるときのキー（F/J=面の左/右、D/K=ふちの左/右、Esc=やめる）
-const KEYS = { f: ['head', 'L'], j: ['head', 'R'], d: ['rim', 'L'], k: ['rim', 'R'] };
+// パソコンで確かめるときのキー（F/J=面の左/右、G/H=弱打の左/右、D/K=ふちの左/右、Esc=やめる）
+const KEYS = { f: ['head', 'L'], j: ['head', 'R'], g: ['head', 'L', true], h: ['head', 'R', true], d: ['rim', 'L'], k: ['rim', 'R'] };
 document.addEventListener('keydown', e => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || $('game').hidden) return;
   if (e.key === 'Escape') { $('gClose').click(); return; }
   const k = KEYS[e.key.toLowerCase()];
-  if (k) { e.preventDefault(); hitDrum(k[0], k[1], e.timeStamp || performance.now()); }
+  if (k) { e.preventDefault(); hitDrum(k[0], k[1], e.timeStamp || performance.now(), !!k[2] && G.split); }
 });
 const relayout = () => { if (G.mode) layoutGame(); };
 window.addEventListener('resize', relayout);
