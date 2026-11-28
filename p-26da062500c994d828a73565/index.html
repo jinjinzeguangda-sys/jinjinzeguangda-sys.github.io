@@ -392,7 +392,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
   </div>
   <div class="card stack">
     <h2>書き出しと読み込み</h2>
-    <p class="hint">曲と記録はこの端末のこのページの中にだけ保存します。Safari は、しばらくこのページを開かないと、保存した内容を消すことがあります。太鼓を直した日は控えをファイルに残してください。戻すときや別の端末では、下の「ファイルから」で控えを読み込み、そのあと同じ録音をもう一度読み込みます（控えに音は入りません）。</p>
+    <p class="hint">曲と記録はこの端末のこのページの中にだけ保存します。Safari は、しばらくこのページを開かないと、保存した内容を消すことがあります。太鼓を直した日は控えをファイルに残してください。戻すときや別の端末では、下の「ファイルから」で控えを読み込み、そのあと同じ録音をもう一度読み込みます（控えに音は入りません）。ホーム画面に追加して使う場合、Safari とは保存場所が別になるので、先にどちらで使うかを決めてください。移すときも控えを使います。</p>
     <div class="row"><button type="button" class="btn primary" id="expFile">控えをファイルに保存</button></div>
     <div class="row"><button type="button" class="btn" id="exp">書き出す</button><button type="button" class="btn" id="copy">コピー</button></div>
     <textarea id="io" placeholder="ここに書き出した文字が出ます。読み込むときは貼り付けます。" spellcheck="false" style="font-size:16px;min-height:110px"></textarea>
@@ -2011,8 +2011,8 @@ function commitTake() {
     return;
   }
   const ms = Math.round(res.shift * 1000), line = recLines(s)[o.from], words = kuchiOf(s, line);
-  $('hState').textContent = (o.from + 1) + (o.to > o.from ? '〜' + (o.to + 1) : '') + '段目を記録しました。' + take.taps.length + '打を刻み（' + grid.toFixed(2) + '秒）にそろえて、' + res.added + '個の音にしました。'
-    + (Math.abs(ms) >= 20 ? '打つ時刻が全体に' + Math.abs(ms) + 'ms' + (ms > 0 ? '遅れ' : '早く') + 'ていた分も直しています。' : '') + (words ? ' ' + (o.from + 1) + '段目: ' + words : '');
+  $('hState').textContent = (o.from + 1) + (o.to > o.from ? '〜' + (o.to + 1) : '') + '段目を記録しました。' + take.taps.length + '打を刻み（' + grid.toFixed(2) + '秒）にそろえて、' + res.added + '個の音' + (o.mode === 'add' ? 'を足しました。' : 'にしました。')
+    + (Math.abs(ms) >= 20 ? '打つ時刻が全体に' + (Math.abs(ms) / 1000).toFixed(2) + '秒' + (ms > 0 ? '遅れ' : '早く') + 'ていた分も直しています。' : '') + (words ? ' ' + (o.from + 1) + '段目: ' + words : '');
 }
 $('hGo').addEventListener('click', startTake);
 $('hMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { takeMode = b.dataset.mode; refreshRecEditor(); } });
@@ -2058,7 +2058,12 @@ async function importAudioFile(f) {
     let name = f.name.replace(/\.[^.]+$/, '') || '録音';
     const file = name.slice(0, 80);
     // 同じ録音（名前と長さが同じ）を読み直したら、叩いた譜面は残して音だけ入れ直す。控えから戻したときもこれで音が付く
-    const known = S.songs.find(x => x.kind === 'rec' && x.raw && x.file === file && Math.abs(x.dur - dur) < 0.05);
+    let known = S.songs.find(x => x.kind === 'rec' && x.raw && x.file === file && Math.abs(x.dur - dur) < 0.25);
+    if (!known) {   // 名前が変わっていても、音の無い曲で長さが同じものが1つだけなら、その曲に付ける
+      const empty = [];
+      for (const x of S.songs) if (x.kind === 'rec' && x.raw && Math.abs(x.dur - dur) < 0.05 && !(await getAudio(x.audioId))) empty.push(x);
+      if (empty.length === 1) known = empty[0];
+    }
     if (known) {
       const kept = await putAudio(known.audioId, { orig: data });
       decoded = null; segCache.clear();
