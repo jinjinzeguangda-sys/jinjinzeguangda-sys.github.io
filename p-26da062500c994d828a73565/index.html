@@ -147,6 +147,7 @@ html.gaming,html.gaming body{overflow:hidden}
 .filebtn{display:block;text-align:center;cursor:pointer;position:relative}
 .filebtn input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .strip{position:relative;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0}
+.strip .playhead{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--shu);pointer-events:none}
 .strip .cell{position:absolute;top:0;bottom:0;width:18px;transform:translateX(-50%);border-radius:4px}
 .strip .cell .kana{font-family:var(--font-body);font-size:15px}
 .strip .cell.ko .kana{font-size:10px;line-height:1.9}
@@ -154,6 +155,12 @@ html.gaming,html.gaming body{overflow:hidden}
 .gline .strip .cell.ko .kana{font-size:11px}
 .gline .next .strip{height:30px}
 .rline{border-top:1px solid var(--line);padding:8px 0}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.recbody{min-width:0}
+.kuchi{font-family:var(--font-sho);font-size:15px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere;margin:2px 0 6px}
+.masked .kuchi{visibility:hidden}
+.chip.ka{border-color:var(--ai);border-width:2px}
+.chip.ka b,.chip.ka small{color:var(--ai)}
 .rhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:6px}
 .rhead span{flex:1 1 7em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -204,7 +211,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
 <section id="tab-practice" class="practice">
   <div class="stack">
     <label class="field">曲<select id="songSel"></select></label>
-    <label class="btn filebtn">録音の曲を読み込む（ファイルを選ぶ）<input type="file" id="recFile" accept=".json,application/json"></label>
+    <label class="btn filebtn">録音を読み込む（音源ファイル・曲ファイル）<input type="file" id="recFile" accept=".json,application/json,audio/*,.m4a,.mp3,.wav,.aac,.caf"></label>
     <div class="badge" id="sampleBadge" hidden>仮の例（お祭りの曲ではありません）</div>
     <p class="hint" id="srcNote" hidden><span></span> <a target="_blank" rel="noopener">解説ページを開く</a></p>
     <div>
@@ -229,10 +236,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
     </div>
     <div id="recOpts" hidden>
       <label class="field">鳴らす音<select id="recSound">
-        <option value="auto">おまかせ（1・2段階は笛と大太鼓、3・4段階は笛だけ）</option>
-        <option value="mix">笛と大太鼓</option>
         <option value="orig">録音そのまま</option>
-        <option value="flute">笛だけ</option>
+        <option value="mix">録音に太鼓の音を重ねる</option>
+        <option value="flute">笛だけ（分けた音・こもります）</option>
       </select></label>
     </div>
     <button type="button" class="btn primary go" id="go">はじめる</button>
@@ -266,24 +272,49 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
     </div>
   </div>
   <div class="card stack" id="recCard" hidden>
-    <h2>左右を決める</h2>
-    <p class="hint"><b>打って決める</b>: 録音を流すので、実際に叩くとおりに左右の太鼓を打ってください。打った近くの音に、その手が付きます。下の四角を押すと1つずつ変えられます（なし → 右 → 左 → 両）。</p>
+    <h2>叩いて太鼓を作る</h2>
+    <p class="hint">録音を流すので、叩きたいとおりに左右の太鼓を打ってください。打った音を<b>録音の刻みにそろえて</b>、譜面（口唱歌）とお手本にします。内側は面（ドン）、外側はふち（カッ）です。</p>
+    <div class="seg seg3" id="hMode" role="group" aria-label="叩くと何を直すか">
+      <button type="button" data-mode="replace"><b>選んだ段を</b>作り直す</button>
+      <button type="button" data-mode="add"><b>今の音は残して</b>足す</button>
+      <button type="button" data-mode="hand"><b>音は変えずに</b>左右だけ</button>
+    </div>
     <div class="row">
       <label class="field">ここから<select id="hFrom"></select></label>
       <label class="field">ここまで<select id="hTo"></select></label>
+      <button type="button" class="btn small" id="hAll">最後の段まで</button>
+    </div>
+    <div class="row">
       <label class="field">流す速さ<select id="hSpeed"><option value="1">100%</option><option value="0.85">85%</option><option value="0.7" selected>70%</option><option value="0.55">55%</option></select></label>
+      <label class="field" id="hTrackBox">流す音<select id="hTrack"><option value="orig">録音そのまま</option><option value="flute">笛だけ（こもります）</option></select></label>
     </div>
-    <div class="row">
-      <button type="button" class="btn primary" id="hGo">打って決める</button>
-      <label class="check"><input type="checkbox" id="hAdd">音がない所を打ったら、音を足す</label>
+    <button type="button" class="btn primary go" id="hGo">叩いて記録する</button>
+    <div class="stack" id="hDone" hidden>
+      <p id="hState"></p>
+      <div class="row">
+        <button type="button" class="btn small primary" id="hPlay">▶ 記録した所を聞く</button>
+        <button type="button" class="btn small" id="hNext">次の段へ</button>
+        <button type="button" class="btn small" id="hUndo">元に戻す</button>
+      </div>
+      <div class="row" id="hRefit"><span class="hint">そろえ方が違うとき</span>
+        <button type="button" class="btn small" id="hFiner">細かくそろえ直す</button>
+        <button type="button" class="btn small" id="hCoarser">粗くそろえ直す</button>
+      </div>
     </div>
-    <div class="hint" id="hState"></div>
-    <div class="row">
-      <button type="button" class="btn small" id="hDelMode" aria-pressed="false">音を消すモード</button>
-      <button type="button" class="btn small danger" id="hClear">左右を全部消す</button>
+    <h2>できた譜面</h2>
+    <div class="seg seg3" id="hTool" role="group" aria-label="四角を押すと何を変えるか">
+      <button type="button" data-tool="hand"><b>四角を押すと</b>左右を変える</button>
+      <button type="button" data-tool="kind"><b>四角を押すと</b>ドン⇔カッ</button>
+      <button type="button" data-tool="del"><b>四角を押すと</b>消す</button>
     </div>
     <p class="hint" id="hCount"></p>
     <div id="hList"></div>
+    <div class="row">
+      <button type="button" class="btn small danger" id="hClear">左右を全部消す</button>
+      <button type="button" class="btn small danger" id="hWipe">太鼓の音を全部消す</button>
+      <button type="button" class="btn small" id="hAuto">自動で拾った音に戻す</button>
+    </div>
+    <div class="row"><button type="button" class="btn small" id="hSave">譜面の控えをファイルに保存</button></div>
   </div>
   <div class="card stack" id="scoreCard">
     <h2>口唱歌を入れる</h2>
@@ -361,7 +392,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0}
   </div>
   <div class="card stack">
     <h2>書き出しと読み込み</h2>
-    <p class="hint">曲と記録はこの端末のこのページの中にだけ保存します。端末やブラウザの都合で消えることがあるので、曲を直した日は書き出した文字をメモ帳に残してください。別の端末へは、その文字を読み込みます。</p>
+    <p class="hint">曲と記録はこの端末のこのページの中にだけ保存します。Safari は、しばらくこのページを開かないと、保存した内容を消すことがあります。太鼓を直した日は控えをファイルに残してください。戻すときや別の端末では、下の「ファイルから」で控えを読み込み、そのあと同じ録音をもう一度読み込みます（控えに音は入りません）。</p>
+    <div class="row"><button type="button" class="btn primary" id="expFile">控えをファイルに保存</button></div>
     <div class="row"><button type="button" class="btn" id="exp">書き出す</button><button type="button" class="btn" id="copy">コピー</button></div>
     <textarea id="io" placeholder="ここに書き出した文字が出ます。読み込むときは貼り付けます。" spellcheck="false" style="font-size:16px;min-height:110px"></textarea>
     <div class="row"><button type="button" class="btn primary" id="imp">読み込む</button><label class="field">ファイルから<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain"></label></div>
@@ -625,7 +657,7 @@ function recLines(song) {
   let li = 0;
   song.notes.forEach((n, idx) => {
     while (li + 1 < out.length && n.t >= out[li + 1].start) li++;
-    out[li].cells.push({ text: 'ドン', role: n.s ? 'don' : 'ko', hand: n.h || null, auto: null, at: n.t, idx });
+    out[li].cells.push({ text: n.k ? 'カッ' : 'ドン', role: n.k ? 'ka' : n.s ? 'don' : 'ko', hand: n.h || null, auto: null, at: n.t, idx });
   });
   return out;
 }
@@ -692,6 +724,224 @@ function stretchAudio(x, sr, speed) {
   return out;
 }
 const mmss = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+/* ---------- 叩いた記録を、譜面のリズムにする ---------- */
+const median = a => { if (!a.length) return 0; const v = a.slice().sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+// 一番近い値との差（近い順に並んでいなくてよい）。limit より遠ければ null
+function nearestGap(list, t, limit) {
+  let best = null;
+  for (const r of list) { const d = r - t; if (Math.abs(d) <= limit && (best === null || Math.abs(d) < Math.abs(best))) best = d; }
+  return best;
+}
+// ほぼ同時の打ちを1つにまとめる（左右同時は両手。面とふちが混ざれば面）。taps は {t, hand, surface}
+function mergeTaps(taps, tol) {
+  const out = [];
+  for (const x of taps.slice().sort((a, b) => a.t - b.t)) {
+    const last = out[out.length - 1];
+    if (last && x.t - last.t <= tol) {
+      if (x.hand && x.hand !== last.h) last.h = 'B';
+      if (x.surface !== 'rim') last.k = 0;
+      continue;
+    }
+    out.push({ t: x.t, h: x.hand || null, k: x.surface === 'rim' ? 1 : 0 });
+  }
+  return out;
+}
+// 打ちを数秒ずつのまとまりに分ける（まとまりの後ろ半分で、間が一番空いた所で切る）。返り値は [始め, 終わり] の番号
+function splitRuns(times, span) {
+  const out = [];
+  let i = 0;
+  while (i < times.length) {
+    let end = i + 1;
+    while (end < times.length && times[end] - times[i] <= span) end++;
+    if (end < times.length) {
+      let gap = times[end] - times[end - 1];
+      for (let k = end - 1; k > i + 2 && times[k] - times[i] >= span / 2; k--) if (times[k] - times[k - 1] > gap) { gap = times[k] - times[k - 1]; end = k; }
+    }
+    if (times.length - end < 3 && times.length - end > 0 && times[times.length - 1] - times[end - 1] < span / 2) end = times.length;   // 端数は前に入れる
+    out.push([i, end]);
+    i = end;
+  }
+  return out;
+}
+// 打ちの時刻の並びから、刻みの長さ（秒）を見積もる。打ちが少なければ null
+function estimateUnit(times) {
+  if (times.length < 8) return null;
+  const scores = [];
+  for (let k = 0; k <= 110; k++) {
+    const U = 0.12 + k * 0.002;
+    let hit = 0;
+    for (const [i, j] of splitRuns(times, 24 * U)) {
+      const t = times.slice(i, j);
+      let best = 0;
+      for (let d = -3; d <= 3; d++) {
+        const u = U * (1 + d * 0.01);
+        for (let a = 0; a < Math.min(t.length, 10); a++) {
+          let c = 0;
+          for (const v of t) { const x = (v - t[a]) / u, e = (x - Math.round(x)) / 0.25; if (e > -1 && e < 1) c += 1 - e * e; }
+          if (c > best) best = c;
+        }
+      }
+      hit += best;
+    }
+    scores.push([U, hit / times.length]);
+  }
+  const top = Math.max(...scores.map(v => v[1]));
+  // 当てはまりがほぼ同じなら大きい刻みを選ぶ（細かい刻みは何にでも当たるため）。その山の中で一番良い所を取る
+  const good = scores.filter(v => v[1] >= top - 0.04);
+  const big = good[good.length - 1][0];
+  return Math.round(good.filter(v => v[0] > big * 0.9).sort((a, b) => b[1] - a[1])[0][0] * 1000) / 1000;
+}
+// ひとまとまりの打ちに、刻みの格子（始まり a・長さ u）を当てはめる。pos は刻みの何個目か（半分の位置も使う）
+function fitGrid(t, unit) {
+  const sig = Math.max(0.022, Math.min(0.04, 0.2 * unit)), HALF = 2.5;   // 打つ人のずれの目安と、半分の位置を選ぶための重し
+  let best = null;
+  for (let d = -20; d <= 20; d++) {
+    const u = unit * (1 + d * 0.005);
+    for (let j = 0; j < Math.min(t.length, 12); j++) {
+      let cost = (d * 0.005 / 0.05) ** 2 * 0.5;
+      const pos = [];
+      for (const v of t) {
+        const x = (v - t[j]) / u, w = Math.round(x), h = Math.round(x * 2) / 2;
+        const cw = ((x - w) * u / sig) ** 2, ch = ((x - h) * u / sig) ** 2 + (h === w ? 0 : HALF);
+        cost += Math.min(cw, ch);
+        pos.push(cw <= ch ? w : h);
+      }
+      if (!best || cost < best.cost) best = { cost, u, pos, a: t[j] };
+    }
+  }
+  const n = t.length, mp = best.pos.reduce((a, b) => a + b, 0) / n, mt = t.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0;
+  best.pos.forEach((p, i) => { sxy += (p - mp) * (t[i] - mt); sxx += (p - mp) ** 2; });
+  const u = sxx > 0 ? Math.min(unit * 1.1, Math.max(unit * 0.9, sxy / sxx)) : best.u;
+  return { u, a: mt - u * mp, pos: best.pos };
+}
+// まとめた打ちを刻みの位置に置き直す。ref（録音の太鼓の時刻）が近くに十分あれば、まとまりごと寄せる
+function quantizeTake(events, unit, ref) {
+  const times = events.map(e => e.t), out = [];
+  for (const [i, j] of splitRuns(times, 24 * unit)) {
+    const t = times.slice(i, j), g = fitGrid(t, unit), kept = [];
+    for (let k = 0; k < t.length; k++) {
+      const e = events[i + k], prev = kept[kept.length - 1];
+      let p = g.pos[k];
+      if (prev && p <= prev.p) {
+        if (t[k] - prev.raw > 0.3 * g.u) p = prev.p + 0.5;          // 別々の打ちが同じ位置になったら、半分うしろへ
+        else { if (e.h && e.h !== prev.h) prev.h = 'B'; if (!e.k) prev.k = 0; continue; }
+      }
+      kept.push({ p, raw: t[k], h: e.h, k: e.k });
+    }
+    const ds = kept.map(q => nearestGap(ref, g.a + g.u * q.p, 0.07)).filter(d => d !== null);
+    const adj = ds.length >= 4 && ds.length >= kept.length * 0.5 ? median(ds) : 0;
+    for (const q of kept) out.push({ t: Math.round((g.a + g.u * q.p + adj) * 1000) / 1000, h: q.h, k: q.k });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+// 打ちが録音の太鼓にどれだけ近いか（0〜1）。s はずらす秒
+function tapFit(times, ref, s) {
+  let v = 0;
+  for (const t of times) { const d = nearestGap(ref, t - s, 0.045); if (d !== null) v += 1 - (d / 0.045) ** 2; }
+  return v / (times.length || 1);
+}
+// 打ちが全体にそろってずれている分（端末の音の遅れや打つ癖）を、録音の太鼓の時刻と突き合わせて見積もる。はっきりしなければ 0
+function wideShift(times, ref) {
+  const ds = times.map(t => nearestGap(ref, t, 0.12)).filter(d => d !== null).map(d => -d);
+  let near = 0;   // 小さいずれ（±0.12秒まで）
+  if (ds.length >= 8 && ds.length >= times.length * 0.5) { const m = median(ds); if (ds.filter(d => Math.abs(d - m) < 0.045).length >= ds.length * 0.6) near = m; }
+  if (times.length < 8 || ref.length < 8) return near;
+  // 大きいずれ（無線のイヤホンなど）は、-0.12〜0.35秒を全部試して、はっきり高い山があるときだけ採る
+  const list = [];
+  let best = 0, top = -1;
+  for (let k = -24; k <= 70; k++) { const s = k * 0.005, v = tapFit(times, ref, s); list.push([s, v]); if (v > top) { top = v; best = s; } }
+  if (Math.abs(best - near) <= 0.07 || top < 0.35 || top < tapFit(times, ref, near) * 1.15) return near;
+  if (list.some(([s, v]) => Math.abs(s - best) > 0.07 && top < v * 1.05)) return near;
+  return best + median(times.map(t => nearestGap(ref, t - best, 0.045)).filter(d => d !== null).map(d => -d));
+}
+// hint は前に長く叩いたときに分かったずれ。短い記録（20打未満）は手がかりが少ないので、合うならそれを使う
+function tapShift(times, ref, hint) {
+  const found = wideShift(times, ref);
+  if (hint === undefined || times.length >= 20 || times.length < 3 || ref.length < 8) return found;
+  if (tapFit(times, ref, hint) < 0.85 * tapFit(times, ref, found)) return found;
+  const d = times.map(t => nearestGap(ref, t - hint, 0.06)).filter(v => v !== null).map(v => -v);
+  return d.length >= times.length * 0.5 ? hint + median(d) * 0.5 : hint;
+}
+// 1打を、まわりの音（notes）が作る刻みの上に置く。まわりに音が少なければ null
+function snapToNeighbors(t, notes, unit) {
+  const near = notes.map(n => n.t).filter(v => Math.abs(v - t) <= 2.5);
+  if (near.length < 3) return null;
+  near.sort((a, b) => Math.abs(a - t) - Math.abs(b - t));
+  const g = fitGrid(near.slice(0, 10).sort((a, b) => a - b), unit), x = (t - g.a) / g.u, w = Math.round(x), h = Math.round(x * 2) / 2;
+  return Math.round((g.a + g.u * (Math.abs(x - h) + 0.2 < Math.abs(x - w) ? h : w)) * 1000) / 1000;
+}
+// 叩いた記録を曲の太鼓に反映する。opt: { mode: 'replace'|'add'|'hand', start, end, speed, unit, ref, dur }
+function applyTake(notes, taps, opt) {
+  const base = notes.map(n => Object.assign({}, n));
+  if (opt.mode === 'hand') { const r = assignHands(base, taps, 0.2 * opt.speed); return { notes: base, assigned: r.assigned, rest: r.rest.length }; }
+  const ref = opt.ref || [], events = mergeTaps(taps, 0.05 * opt.speed);
+  const shift = tapShift(events.map(e => e.t), ref, opt.lag);
+  for (const e of events) e.t -= shift;
+  const matched = events.filter(e => nearestGap(ref, e.t, 0.045) !== null).length / (events.length || 1);   // ずれを直した後、録音の太鼓に合う割合
+  const out = opt.mode === 'replace' ? base.filter(n => n.t < opt.start - 0.05 || n.t >= opt.end) : base;
+  let added = 0, placed = [], rest = events;
+  if (opt.mode === 'add') {   // 足すときは、いまある音の刻みに乗せる
+    rest = [];
+    for (const e of events) { const t = snapToNeighbors(e.t, out, opt.unit); if (t === null) rest.push(e); else placed.push({ t, h: e.h, k: e.k }); }
+  }
+  for (const x of placed.concat(quantizeTake(rest, opt.unit, ref))) {
+    if (x.t < 0 || (opt.dur && x.t >= opt.dur)) continue;
+    const same = out.find(n => Math.abs(n.t - x.t) < opt.unit * 0.4);
+    if (same) { if (opt.mode === 'add') { same.h = x.h; same.s = 1; if (x.k) same.k = 1; else delete same.k; } continue; }
+    out.push(x.k ? { t: x.t, s: 1, h: x.h, k: 1 } : { t: x.t, s: 1, h: x.h });
+    added++;
+  }
+  out.sort((a, b) => a.t - b.t);
+  return { notes: out, added, shift, matched };
+}
+// 音の並びを口唱歌にする。刻み1つ以下で続く所は「ドコ」「カラ」、後が空く音は「ドン」「カッ」
+function kuchishoka(notes, unit) {
+  let text = '', run = 0;
+  notes.forEach((n, i) => {
+    const gap = i + 1 < notes.length ? (notes[i + 1].t - n.t) / unit : Infinity;
+    const last = gap > 1.25;
+    if (last && run % 2 === 0) text += n.k ? 'カッ' : 'ドン';
+    else text += n.k ? (run % 2 ? 'ラ' : 'カ') : (run % 2 ? 'コ' : 'ド');
+    if (last) { text += gap > 3.5 ? '　　' : ' '; run = 0; } else run++;
+  });
+  return text.trim();
+}
+// 段の切れ目のすぐ手前に音があれば、切れ目をその音の手前へ寄せる（段の頭の音が前の段に入らないように）
+function fitLines(lines, notes) {
+  const out = lines.slice();
+  for (let i = 1; i < out.length; i++) {
+    const n = notes.find(v => v.t >= out[i] - 0.12 && v.t < out[i]);
+    if (n && n.t - 0.03 > out[i - 1] + 0.5) out[i] = Math.round((n.t - 0.03) * 1000) / 1000;
+  }
+  return out;
+}
+// 低い音（大太鼓の帯）が急に大きくなる時刻を拾う。音源をそのまま読み込んだ曲の、刻みと打つ遅れの見積もりにだけ使う
+function lowOnsets(x, sr) {
+  const a = 1 - Math.exp(-2 * Math.PI * 130 / sr), hop = Math.max(1, Math.round(sr * 0.005)), n = Math.floor(x.length / hop);
+  if (n < 40) return [];
+  const e = new Float64Array(n);
+  let y1 = 0, y2 = 0;
+  for (let k = 0, i = 0; k < n; k++) {
+    let sum = 0;
+    for (let j = 0; j < hop; j++, i++) { y1 += a * (x[i] - y1); y2 += a * (y1 - y2); sum += y2 * y2; }
+    e[k] = sum / hop;
+  }
+  const rise = new Float64Array(n);
+  for (let k = 8; k < n - 8; k++) rise[k] = Math.max(0, Math.sqrt((e[k] + e[k + 1] + e[k + 2]) / 3) - Math.sqrt((e[k - 1] + e[k - 2] + e[k - 3]) / 3));
+  const sorted = Array.from(rise).filter(v => v > 0).sort((p, q) => p - q);
+  if (!sorted.length) return [];
+  const th = 0.3 * sorted[Math.floor(sorted.length * 0.99)], cand = [];
+  for (let k = 8; k < n - 8; k++) {
+    if (rise[k] < th) continue;
+    let top = true;
+    for (let j = -12; j <= 12; j++) if (j && (rise[k + j] || 0) > rise[k]) { top = false; break; }
+    if (top) cand.push(k);
+  }
+  // 近く（前後0.2秒）の大きい打ちに比べて小さいものは落とす。0.012 は、この拾い方が打ち始めより遅れる分
+  return cand.filter(k => rise[k] >= 0.25 * Math.max(...cand.filter(m => Math.abs(m - k) <= 40).map(m => rise[m])))
+    .map(k => Math.max(0, Math.round((k * hop / sr - 0.012) * 1000) / 1000));
+}
 /* CORE-END ここまで */
 
 /* ---------- 保存 ---------- */
@@ -716,7 +966,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 function defaults() {
   return {
     v: 1, songs: [clone(SAMPLE)], cur: 'sample',
-    set: { step: 2, speed: 100, loop: true, beat: true, count: 4, tapSound: true, showHands: true, judgeHands: false, offsetMs: 0, vol: 80, eventDate: '', dict: {}, recSound: 'auto' },
+    set: { step: 2, speed: 100, loop: true, beat: true, count: 4, tapSound: true, showHands: true, judgeHands: false, offsetMs: 0, vol: 80, eventDate: '', dict: {}, recSound: 'orig', takeLag: null },
     log: []
   };
 }
@@ -727,14 +977,18 @@ function cleanRec(s) {
   if (!dur) return null;
   const notes = s.notes.map(n => Array.isArray(n) ? { t: n[0], s: n[1], h: null } : n)
     .filter(n => n && typeof n.t === 'number' && n.t >= 0 && n.t <= dur)
-    .map(n => ({ t: n.t, s: n.s ? 1 : 0, h: ['R', 'L', 'B'].includes(n.h) ? n.h : null }))
+    .map(n => Object.assign({ t: n.t, s: n.s ? 1 : 0, h: ['R', 'L', 'B'].includes(n.h) ? n.h : null }, n.k ? { k: 1 } : {}))
     .sort((a, b) => a.t - b.t).slice(0, 5000);
   const lines = s.lines.filter(v => typeof v === 'number' && v >= 0 && v < dur).sort((a, b) => a - b).slice(0, 999);
   if (lines[0] !== 0) lines.unshift(0);
   const beat = num(s.beat, 0.2, 2, 0.5);
+  // ref: 録音から自動で拾った太鼓の時刻（刻みと打つ遅れの見積もり、元に戻す用）
+  const ref = Array.isArray(s.ref)
+    ? s.ref.filter(r => Array.isArray(r) && typeof r[0] === 'number' && r[0] >= 0 && r[0] <= dur).map(r => [r[0], r[1] ? 1 : 0]).slice(0, 5000)
+    : notes.map(n => [n.t, n.s]);
   return {
-    kind: 'rec', id: s.id.slice(0, 40), name: String(s.name || '録音の曲').slice(0, 60), sample: false,
-    dur, beat, lead: num(s.lead, 0, 5, 0), click: num(s.click, 0, 5, 0), audioId: String(s.audioId || s.id).slice(0, 60), notes, lines,
+    kind: 'rec', raw: !!s.raw, id: s.id.slice(0, 40), name: String(s.name || '録音の曲').slice(0, 60), sample: false,
+    dur, beat, file: String(s.file || '').slice(0, 80), unit: num(s.unit, 0.05, 1, 0) || estimateUnit(ref.map(r => r[0])) || 0, lead: num(s.lead, 0, 5, 0), click: num(s.click, 0, 5, 0), audioId: String(s.audioId || s.id).slice(0, 60), notes, lines, ref,
     text: '', bpm: Math.round(num(60 / beat, 30, 300, 100)), div: 2, swing: 0, note: '', url: ''
   };
 }
@@ -780,7 +1034,8 @@ function load() {
     d.set.vol = num(d.set.vol, 0, 100, 80);
     d.set.count = [0, 4, 8].includes(d.set.count) ? d.set.count : 4;
     d.set.dict = cleanDict(d.set.dict);
-    d.set.recSound = ['auto', 'orig', 'mix', 'flute'].includes(d.set.recSound) ? d.set.recSound : 'auto';
+    d.set.recSound = ['orig', 'mix', 'flute'].includes(d.set.recSound) ? d.set.recSound : 'orig';
+    d.set.takeLag = typeof d.set.takeLag === 'number' && d.set.takeLag > -0.3 && d.set.takeLag < 0.6 ? d.set.takeLag : null;
     d.log = cleanLog(j.log);
   } catch (e) { storageOk = false; }
   return d;
@@ -929,9 +1184,10 @@ async function startRun(cfg) {
   if (ac.state !== 'running') { showError('音を始められませんでした。もう一度押してください。'); return null; }
   const bus = ac.createGain(); bus.connect(master);
   const countBeats = cfg.countBeats || 0;
-  const t0 = ac.currentTime + 0.25 + countBeats * cfg.beat;
+  const lead = cfg.lead || 0;   // 始まりより前から録音を流す長さ（秒）
+  const t0 = ac.currentTime + 0.25 + countBeats * cfg.beat + lead;
   const r = Object.assign({ bus, t0, k: 0, endK: Infinity, taps: [], countBeats }, cfg);
-  for (let i = 0; i < countBeats; i++) synth(ac, bus, noiseBuf, 'count', t0 - (countBeats - i) * cfg.beat);
+  for (let i = 0; i < countBeats; i++) synth(ac, bus, noiseBuf, 'count', t0 - lead - (countBeats - i) * cfg.beat);
   run = r;
   r.timer = setInterval(pump, 25);
   pump();
@@ -1025,7 +1281,7 @@ function hitDrum(surface, hand, stamp) {
   if (r.kind === 'practice') practiceHit(surface, hand, stamp);
   else if (r.kind === 'record') recordHit(surface, hand, stamp);
   else if (r.kind === 'calib') calibHit(stamp);
-  else if (r.kind === 'assign') assignHit(surface, hand, stamp);
+  else if (r.kind === 'take') takeHit(surface, hand, stamp);
 }
 function layoutGame() {
   const box = $('gameBox'), stage = $('stage');
@@ -1050,7 +1306,7 @@ function layoutGame() {
   sizeLane();
 }
 function openGame(mode) {
-  const s = song(), practice = mode === 'practice' || mode === 'assign';
+  const s = song(), practice = mode === 'practice' || mode === 'take';
   G.mode = mode;
   $('game').hidden = false;
   document.documentElement.classList.add('gaming');
@@ -1060,9 +1316,9 @@ function openGame(mode) {
   $('stage').classList.toggle('plain', !practice);
   $('gBadge').hidden = !(practice && s.sample);
   $('peek').hidden = !(mode === 'practice' && !STEPS[S.set.step].show);
-  $('gClose').textContent = mode === 'record' ? '✓ 書き取りを終わる' : mode === 'assign' ? '✓ 左右を決め終わる' : '✕ やめる';
-  if (mode === 'assign') $('nowbox').classList.remove('masked');
-  $('gTitle').textContent = mode === 'assign' ? '打って左右を決める　' + s.name : practice ? (S.set.step + '段階・' + S.set.speed + '%　' + s.name) : mode === 'record' ? '打って書き取る' : 'ずれの調整';
+  $('gClose').textContent = mode === 'record' ? '✓ 書き取りを終わる' : mode === 'take' ? '✓ 記録を終わる' : '✕ やめる';
+  if (mode === 'take') $('nowbox').classList.remove('masked');
+  $('gTitle').textContent = mode === 'take' ? (takeMode === 'hand' ? '打って左右を決める　' : '叩いて記録　') + s.name : practice ? (S.set.step + '段階・' + S.set.speed + '%　' + s.name) : mode === 'record' ? '打って書き取る' : 'ずれの調整';
   readColors();
   layoutGame();
 }
@@ -1085,7 +1341,7 @@ $('game').addEventListener('contextmenu', e => e.preventDefault());
 function tapSound(surface) {
   if (!S.set.tapSound || !ensureAudio()) return;
   const s = song();   // 録音の曲では、録音から切り出した大太鼓の音で鳴らす
-  if (surface !== 'rim' && isRec(s) && decoded && decoded.id === s.audioId) playBuffer(decoded.drum, master, ac.currentTime, 0.9);
+  if (surface !== 'rim' && isRec(s) && decoded && decoded.id === s.audioId && decoded.drum) playBuffer(decoded.drum, master, ac.currentTime, 0.9);
   else synth(ac, master, noiseBuf, surface === 'rim' ? 'ka' : 'don', ac.currentTime);
 }
 
@@ -1128,10 +1384,11 @@ async function loadRec(s) {
   if (decoded && decoded.id === s.audioId) return decoded;
   const raw = await getAudio(s.audioId);
   if (!raw) return null;
-  const dec = b => new Promise((ok, ng) => ac.decodeAudioData(b.slice(0), ok, ng));
+  const dec = b => b ? new Promise((ok, ng) => ac.decodeAudioData(b.slice(0), ok, ng)) : Promise.resolve(null);
   const [orig, flute, drum] = await Promise.all([dec(raw.orig), dec(raw.flute), dec(raw.drum)]);
   segCache.clear();
-  decoded = { id: s.audioId, orig, flute, drum, off: { orig: audioOffset(orig, s), flute: audioOffset(flute, s) } };
+  // 読み込んだそのままの音（raw）には合図が無いので、頭がそのまま曲の0秒
+  decoded = { id: s.audioId, orig, flute, drum, off: s.raw ? { orig: 0, flute: 0 } : { orig: audioOffset(orig, s), flute: audioOffset(flute, s) } };
   return decoded;
 }
 // 曲の start〜end 秒を、速さ speed にした音にする
@@ -1154,6 +1411,11 @@ function playBuffer(buf, out, t, gain) {
   src.buffer = buf; g.gain.value = gain;
   src.connect(g); g.connect(out); src.start(t);
 }
+// お手本の太鼓の音（面は録音の大太鼓。無い曲と、ふちは合成の音）
+function playDrum(a, role, out, t) {
+  if (role !== 'ka' && a.drum) playBuffer(a.drum, out, t, role === 'don' ? 0.9 : 0.55);
+  else synth(ac, out, noiseBuf, role, t);
+}
 // 区間の音を、周回ごとに予約する
 function loopSegment(seg, dur) {
   return (r, horizon) => {
@@ -1165,7 +1427,11 @@ function loopSegment(seg, dur) {
     }
   };
 }
-const recSound = step => S.set.recSound !== 'auto' ? S.set.recSound : step.guide ? 'mix' : 'flute';
+// 分けた笛の音を持たない曲（音源をそのまま読み込んだ曲）は、笛だけを選べない
+const recSound = s => s && s.raw && S.set.recSound === 'flute' ? 'orig' : S.set.recSound;
+// 録音の曲の段階の説明。元の録音には太鼓も入っているので、段階を上げても太鼓は聞こえる
+const recHelp = (n, sound) => ['録音と譜面で流れをつかみます。打っても点は付きません。', '録音と一緒に打ちます。', '譜面を見て打ちます。', '譜面を隠して打ちます。本番と同じ形です。'][n - 1]
+  + (n > 2 && sound !== 'flute' ? '録音の中の太鼓は聞こえます。' : '');
 let preparing = false;
 // 再生の前に、音を読み込んで区間を作る。作れないときは理由を出して null
 async function prepareRec(s, track, tl) {
@@ -1176,7 +1442,7 @@ async function prepareRec(s, track, tl) {
     toast('音を準備しています…');
     await new Promise(ok => setTimeout(ok, 30));
     const a = await loadRec(s);
-    if (!a) { showError('この曲の音がありません。「録音の曲を読み込む」で、曲のファイルをもう一度選んでください。'); return null; }
+    if (!a) { showError('この曲の音がありません。稽古の「録音を読み込む」で、同じファイルをもう一度選んでください。'); return null; }
     const seg = segment(a, track, tl.start, tl.end, tl.speed);
     $('toast').hidden = true;
     return { a, seg };
@@ -1201,7 +1467,7 @@ async function importRecPack(j) {
     if (!await putAudio(s.audioId, audio)) unsaved++;
     const i = S.songs.findIndex(x => x.id === s.id);
     if (i < 0) S.songs.push(s);
-    else if (isRec(S.songs[i])) kept++;           // 直した内容（左右など）は残して、音だけ入れ直す
+    else if (isRec(S.songs[i])) { kept++; S.songs[i].ref = s.ref; }   // 直した内容（太鼓・左右）は残して、音だけ入れ直す
     else S.songs[i] = s;
     ids.push(s.id);
   }
@@ -1231,7 +1497,9 @@ function refreshPractice() {
   view.tl = !n ? null : rec ? buildRecTimeline(view.lines, from, to, { speed: S.set.speed / 100, beat: s.beat })
     : buildTimeline(view.lines, from, to, { bpm: s.bpm, speed: S.set.speed / 100, div: s.div, swing: s.swing });
   $('recOpts').hidden = !rec;
-  $('recSound').value = S.set.recSound;
+  const fluteOpt = $('recSound').options[2];
+  fluteOpt.hidden = fluteOpt.disabled = !!(s && s.raw);
+  $('recSound').value = recSound(s);
   $('beat').parentElement.hidden = rec;
   for (const [sel, val] of [[$('rangeFrom'), from], [$('rangeTo'), to]]) {
     sel.replaceChildren(...view.lines.map((ln, i) => el('option', { value: i, text: (i + 1) + '段目' + (ln.rec ? '（' + mmss(ln.start) + '）' : '') })));
@@ -1240,14 +1508,16 @@ function refreshPractice() {
   $('sampleBadge').hidden = !s.sample;
   const note = $('srcNote');
   note.hidden = !(s.note || rec);
-  note.firstElementChild.textContent = rec ? '録音から作った曲です。大太鼓を打つ時刻は自動で拾ったもので、小さい丸は自信が低い音です。違っていたら「曲を作る」で直せます。' : (s.note || '');
+  note.firstElementChild.textContent = !rec ? (s.note || '')
+    : s.raw ? (s.notes.length ? '読み込んだ録音の曲です。太鼓は「曲を作る」で、録音を流しながら叩いて直せます。' : 'まだ太鼓が入っていません。「曲を作る」で、録音を流しながら叩いて記録してください。')
+      : '録音から作った曲です。小さい丸は自動で拾って自信が低い音です。自分の叩き方にするには、「曲を作る」で録音を流しながら叩いて記録してください。';
   note.lastElementChild.hidden = !s.url;
   if (s.url) note.lastElementChild.href = s.url;
   $('speed').value = S.set.speed;
   $('speedOut').textContent = S.set.speed + '%' + (rec ? '' : '（♩=' + Math.round(s.bpm * S.set.speed / 100) + '）');
   $('loop').checked = S.set.loop; $('beat').checked = S.set.beat;
   for (const b of $('stepSeg').children) b.setAttribute('aria-pressed', String(Number(b.dataset.step) === S.set.step));
-  $('stepHelp').textContent = STEPS[S.set.step].help;
+  $('stepHelp').textContent = rec ? recHelp(S.set.step, recSound(s)) : STEPS[S.set.step].help;
   $('sheet').classList.toggle('masked', !STEPS[S.set.step].show);
   $('nowbox').classList.toggle('masked', !STEPS[S.set.step].show);
   $('go').disabled = !n;
@@ -1260,12 +1530,13 @@ function refreshPractice() {
 function renderLines(host, lines, div, opt = {}) {
   host.replaceChildren(...lines.map((ln, li) => lineEl(ln, li, div, opt)));
 }
+const kuchiOf = (s, ln) => s.unit && ln.cells.length ? kuchishoka(ln.cells.map(c => ({ t: c.at, k: c.role === 'ka' })), s.unit) : '';
 function recLineEl(ln, li, opt) {
   const strip = el('div', { class: 'strip' }), len = Math.max(0.1, ln.end - ln.start);
   const left = spreadMarks(ln.cells.map(c => 3 + 94 * (c.at - ln.start) / len), 5.8, 2.5, 97.5);
   ln.cells.forEach((c, ci) => {
     const dot = el('div', { class: 'cell ' + c.role + (c.hand ? ' fixed' : ''), 'data-li': li, 'data-ci': ci },
-      el('span', { class: 'kana', text: '●' }),
+      el('span', { class: 'kana', text: c.role === 'ka' ? '○' : '●' }),
       el('span', { class: 'hand', text: (S.set.showHands && c.hand) ? HAND_JA[c.hand] : '' }));
     dot.style.left = left[ci] + '%';
     strip.append(dot);
@@ -1273,7 +1544,8 @@ function recLineEl(ln, li, opt) {
   const out = opt.range && (li < opt.range.from || li > opt.range.to);
   const no = el(opt.onNo ? 'button' : 'span', { class: 'no', text: (li + 1) + '段' });
   if (opt.onNo) { no.type = 'button'; no.addEventListener('click', () => opt.onNo(li)); }
-  return el('div', { class: 'line' + (out ? ' out' : '') }, no, strip);
+  const words = opt.onNo ? kuchiOf(song(), ln) : '';   // 譜面の一覧には口唱歌も出す
+  return el('div', { class: 'line' + (out ? ' out' : '') }, no, el('div', { class: 'recbody' }, strip, words ? el('div', { class: 'kuchi', text: words }) : null));
 }
 function lineEl(ln, li, div, opt) {
   if (ln.rec) return recLineEl(ln, li, opt);
@@ -1304,7 +1576,7 @@ function showNow(li, ci) {
   if (view.nowLi !== li) {
     view.nowLi = li;
     const { from, to } = rangeOf(view.lines.length);
-    const next = run && run.kind === 'assign' ? (li < run.to ? li + 1 : null) : li < to ? li + 1 : (S.set.loop ? from : null);
+    const next = run && run.kind === 'take' ? (li < run.to ? li + 1 : null) : li < to ? li + 1 : (S.set.loop ? from : null);
     $('nowLine').replaceChildren(lineEl(view.lines[li], li, s.div, {}));
     $('nextLine').replaceChildren(...(next !== null && next !== li ? [lineEl(view.lines[next], next, s.div, {})] : []));
     view.onCell = null;
@@ -1324,12 +1596,12 @@ async function startPractice() {
   if (!view.lines.length) return;
   const tl = view.tl, step = STEPS[S.set.step], N = tl.cells.length;
   const hitsPerPass = tl.cells.filter(c => isHit(c.role)).length;
-  if (!hitsPerPass) { toast('打つ音がありません。譜面か「口唱歌の読み方」を確かめてください'); return; }
+  if (!hitsPerPass) { toast(isRec(s) ? 'この段にはまだ太鼓がありません。「曲を作る」で叩いて記録してください' : '打つ音がありません。譜面か「口唱歌の読み方」を確かめてください'); return; }
   const loop = S.set.loop, beatOn = S.set.beat;
   let rec = null, sound = null;
   if (isRec(s)) {
-    sound = recSound(step);
-    rec = await prepareRec(s, sound === 'orig' ? 'orig' : 'flute', tl);
+    sound = recSound(s);
+    rec = await prepareRec(s, sound === 'flute' ? 'flute' : 'orig', tl);
     if (!rec || song() !== s || view.tl !== tl) return;   // 準備の間に曲や範囲が変わったらやめる
   }
   openGame('practice');
@@ -1341,7 +1613,7 @@ async function startPractice() {
     timeOf(k) { return this.t0 + Math.floor(k / N) * tl.dur + tl.cells[k % N].t; },
     playAt(k, t) {
       const c = tl.cells[k % N];
-      if (rec) { if (sound === 'mix') playBuffer(rec.a.drum, this.bus, t, c.role === 'don' ? 0.9 : 0.55); return; }
+      if (rec) { if (sound === 'mix') playDrum(rec.a, c.role, this.bus, t); return; }
       if (step.guide && isHit(c.role)) synth(ac, this.bus, noiseBuf, c.role, t);
       if (beatOn && c.onBeat) synth(ac, this.bus, noiseBuf, c.lineStart ? 'tickTop' : 'tick', t);
     },
@@ -1501,7 +1773,8 @@ function drawLane(r, now) {
       const x = hitX + (t - now) * pps;
       if (cell.onBeat) {
         g2.fillStyle = cell.lineStart ? c.sub : c.line;
-        g2.fillRect(x - (cell.lineStart ? 1 : 0.5), 8, cell.lineStart ? 2 : 1, laneH - 16);
+        const top = cell.lineStart && r.show && S.set.showHands && cell.hand ? 21 : 8;   // 左右の字がある所は、線を字の下から引く
+        g2.fillRect(x - (cell.lineStart ? 1 : 0.5), top, cell.lineStart ? 2 : 1, laneH - 8 - top);
         if (cell.lineStart) { g2.fillStyle = c.sub; g2.font = '10px sans-serif'; g2.textAlign = 'right'; g2.fillText((cell.li + 1) + '段', x - 11, 9); g2.textAlign = 'center'; }
       }
       const n = judged.get(p + ':' + cell.li + ':' + cell.ci);
@@ -1547,8 +1820,13 @@ function refreshEditor() {
   $('recCard').hidden = !rec;
   if (rec) refreshRecEditor(); else refreshPreview();
 }
-/* ---------- 録音の曲: 左右を決める・打点を直す ---------- */
-let delMode = false;
+/* ---------- 録音の曲: 叩いて記録する・直す ---------- */
+let takeMode = 'replace', chipTool = 'hand';
+let take = null;   // 直前の記録（元に戻す・そろえ直しに使う）
+// この曲の刻み（秒）。前に決めたもの → 録音の太鼓の音から → 叩いた間隔から、の順で決める
+function songUnit(s, unit, taps) {
+  return unit || estimateUnit((s.ref || []).map(r => r[0])) || estimateUnit(mergeTaps(taps, 0.04).map(e => e.t)) || Math.min(0.3, Math.max(0.12, s.beat / 2));
+}
 function refreshRecEditor() {
   const s = song(), lines = recLines(s), n = lines.length;
   for (const [sel, def] of [[$('hFrom'), 0], [$('hTo'), Math.min(3, n - 1)]]) {
@@ -1556,48 +1834,69 @@ function refreshRecEditor() {
     sel.replaceChildren(...lines.map((ln, i) => el('option', { value: i, text: (i + 1) + '段目（' + mmss(ln.start) + '）' })));
     sel.value = String(cur); sel.dataset.song = s.id;
   }
-  const done = s.notes.filter(x => x.h).length, weak = s.notes.filter(x => !x.s).length;
-  $('hCount').textContent = '大太鼓の音 ' + s.notes.length + '個（左右を決めた音 ' + done + '個・点線は自信が低い音 ' + weak + '個）';
-  $('hDelMode').setAttribute('aria-pressed', String(delMode));
+  for (const b of $('hMode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === takeMode));
+  for (const b of $('hTool').children) b.setAttribute('aria-pressed', String(b.dataset.tool === chipTool));
+  $('hTrackBox').hidden = !!s.raw;
+  $('hGo').textContent = takeMode === 'hand' ? '打って左右を決める' : '叩いて記録する';
+  const mine = !!take && take.songId === s.id;
+  $('hDone').hidden = !mine;
+  $('hRefit').hidden = !mine || take.opt.mode === 'hand';
+  const rim = s.notes.filter(x => x.k).length, done = s.notes.filter(x => x.h).length, weak = s.notes.filter(x => !x.s).length;
+  $('hCount').textContent = '太鼓の音 ' + s.notes.length + '個（ドン ' + (s.notes.length - rim) + '・カッ ' + rim + '／左右を決めた音 ' + done + '個' + (weak ? '／点線は自動で拾って自信が低い音 ' + weak + '個' : '') + '）';
+  $('hAuto').hidden = !!s.raw;
   $('hList').replaceChildren(...lines.map((ln, li) => {
-    const chips = ln.cells.map(c => el('button', {
-      type: 'button', class: 'chip' + (s.notes[c.idx].s ? '' : ' weak') + (c.hand ? ' set' : '') + (delMode ? ' del' : ''), 'data-idx': c.idx,
-      onclick: () => tapChip(c.idx)
-    }, el('b', { text: delMode ? '✕' : c.hand ? HAND_JA[c.hand] : '－' }), el('small', { text: (c.at - ln.start).toFixed(1) })));
+    const chips = ln.cells.map(c => {
+      const note = s.notes[c.idx];
+      return el('button', {
+        type: 'button', class: 'chip' + (note.s ? '' : ' weak') + (note.k ? ' ka' : '') + (c.hand ? ' set' : '') + (chipTool === 'del' ? ' del' : ''), 'data-idx': c.idx,
+        onclick: () => tapChip(c.idx)
+      }, el('b', { text: chipTool === 'del' ? '✕' : c.hand ? HAND_JA[c.hand] : '－' }), el('small', { text: (note.k ? 'カッ ' : 'ドン ') + (c.at - ln.start).toFixed(1) }));
+    });
+    const words = kuchiOf(s, ln);
     return el('div', { class: 'rline' },
       el('div', { class: 'rhead' }, el('span', { text: (li + 1) + '段目　' + mmss(ln.start) }),
-        el('button', { type: 'button', class: 'btn small', text: '▶ 聞く', onclick: () => playLine(li) }),
-        el('button', { type: 'button', class: 'btn small', text: '右から交互', onclick: () => alternate(li) })),
+        el('button', { type: 'button', class: 'btn small', 'data-act': 'play', text: '▶ 聞く', onclick: () => playRange(li, li) }),
+        el('button', { type: 'button', class: 'btn small', 'data-act': 'take', text: '叩く', onclick: () => takeLine(li) }),
+        el('button', { type: 'button', class: 'btn small', 'data-act': 'alt', text: '右左交互', onclick: () => alternate(li) })),
+      words ? el('div', { class: 'kuchi', text: words }) : null,
       el('div', { class: 'chips' }, ...chips));
   }));
 }
+function restoreSong(s, before) {
+  stopRun('user');
+  s.notes = before.notes; s.lines = before.lines; s.unit = before.unit;
+  save(); refreshRecEditor(); refreshPractice();
+}
 // 直した内容を保存して、元に戻せるようにする
 function editNotes(message, change) {
-  const s = song(), before = clone(s.notes);
+  const s = song(), before = { notes: clone(s.notes), lines: s.lines.slice(), unit: s.unit };
   stopRun('user');
+  take = null;
   change(s.notes);
+  s.lines = fitLines(s.lines, s.notes);
   save(); refreshRecEditor(); refreshPractice();
-  if (message) toast(message, () => { s.notes = before; save(); refreshRecEditor(); refreshPractice(); });
+  if (message) toast(message, () => restoreSong(s, before));
 }
 function tapChip(idx) {
-  if (delMode) { editNotes('音を1つ消しました', notes => { notes.splice(idx, 1); }); return; }
+  if (chipTool === 'del') { editNotes('音を1つ消しました', notes => { notes.splice(idx, 1); }); return; }
+  if (chipTool === 'kind') { editNotes('', notes => { const n = notes[idx]; if (n.k) delete n.k; else n.k = 1; n.s = 1; }); return; }
   editNotes('', notes => { const h = notes[idx].h; notes[idx].h = h === null ? 'R' : h === 'R' ? 'L' : h === 'L' ? 'B' : null; });
 }
 function alternate(li) {
   const ids = recLines(song())[li].cells.map(c => c.idx);
   editNotes((li + 1) + '段目を右から交互にしました', notes => ids.forEach((i, k) => { notes[i].h = k % 2 ? 'L' : 'R'; }));
 }
-// 1段だけを、拾った打点に合図の音を重ねて聞く
-async function playLine(li) {
+// 段の範囲を、録音に太鼓のお手本を重ねて聞く
+async function playRange(from, to) {
   stopRun('user');
-  const s = song(), tl = buildRecTimeline(recLines(s), li, li, { speed: Number($('hSpeed').value), beat: s.beat });
+  const s = song(), tl = buildRecTimeline(recLines(s), from, to, { speed: Number($('hSpeed').value), beat: s.beat });
   const rec = await prepareRec(s, 'orig', tl);
   if (!rec || song() !== s) return;
   const chips = () => $('hList').querySelectorAll('.chip');
   startRun({
     kind: 'listen', beat: tl.beat, countBeats: 0, loop: false, segPass: 0, onPump: loopSegment(rec.seg, tl.dur), endK: tl.cells.length,
     timeOf(k) { return k < tl.cells.length ? this.t0 + tl.cells[k].t : Infinity; },
-    playAt(k, t) { synth(ac, this.bus, noiseBuf, 'tickTop', t); },
+    playAt(k, t) { playDrum(rec.a, tl.cells[k].role, this.bus, t); },
     onFrame(r, heard) {
       const pos = heard - r.t0;
       let on = null;
@@ -1608,70 +1907,188 @@ async function playLine(li) {
     onStop() { chips().forEach(e => e.classList.remove('on')); }
   });
 }
-async function startAssign() {
+function takeLine(li) {
+  $('hFrom').value = String(li); $('hTo').value = String(li);
+  startTake();
+}
+async function startTake() {
   stopRun('switch');
-  const s = song(), lines = recLines(s);
+  const s = song(), lines = recLines(s), mode = takeMode;
   const from = Number($('hFrom').value), to = Math.max(from, Number($('hTo').value));
   const tl = buildRecTimeline(lines, from, to, { speed: Number($('hSpeed').value), beat: s.beat });
-  const rec = await prepareRec(s, 'orig', tl);
+  if (mode === 'hand' && !tl.cells.length) { toast('この段には音がありません。「作り直す」で叩いてください'); return; }
+  // 途中の段から録るときは、手前の録音を少し流して入るきっかけにする。曲の頭からは拍の合図
+  const pre = tl.start >= 1 ? Math.min(2.5, tl.start) : 0;
+  const rec = await prepareRec(s, s.raw ? 'orig' : $('hTrack').value, Object.assign({}, tl, { start: tl.start - pre }));
   if (!rec || song() !== s) return;
-  $('hState').textContent = '';
+  if (mode === 'replace') { tl.cells = []; for (let i = from; i <= to; i++) lines[i].cells = []; }   // 作り直すときは、叩いた音だけを出す
   view.lines = lines; view.tl = tl; view.nowLi = null; view.onCell = null;
-  openGame('assign');
+  openGame('take');
   startRun({
-    kind: 'assign', beat: tl.beat, countBeats: 4, tl, loop: false, to, show: true, judge: false, segPass: 0, onPump: loopSegment(rec.seg, tl.dur),
-    notes: [], missAt: 0, tapCount: 0, endK: 0, timeOf() { return Infinity; }, playAt() {},
-    onFrame(r, heard) {
-      const rel = heard - r.t0, ci = $('countin');
-      ci.hidden = rel >= 0;
-      if (rel < 0) { ci.textContent = String(Math.min(4, Math.ceil(-rel / r.beat))); showNow(tl.cells.length ? tl.cells[0].li : from, null); }
-      else if (tl.cells.length) {
-        let i = 0;
-        while (i + 1 < tl.cells.length && tl.cells[i + 1].t <= rel) i++;
-        showNow(tl.cells[i].li, tl.cells[i].ci);
-      }
-      $('gsub').textContent = '録音に合わせて、実際に叩く手で打ってください（' + r.taps.length + '打）';
-      if (rel > tl.dur + 0.4) { stopRun('end'); return; }
-      drawLane(r, heard);
+    kind: 'take', mode, from, to, lines, beat: tl.beat, countBeats: pre ? 0 : 4, lead: pre / tl.speed, tl, loop: false, show: true, judge: false, segPass: 0,
+    onPump(r) {
+      if (r.segPass) return;
+      const src = ac.createBufferSource();
+      src.buffer = rec.seg; src.connect(r.bus); src.start(Math.max(ac.currentTime, r.t0 - r.lead)); r.segPass = 1;
     },
-    onStop(r, reason) {
-      closeGame(); view.nowLi = null; view.onCell = null;
-      if (!r.taps.length) { $('hState').textContent = '打った音がありませんでした。'; refreshPractice(); return; }
-      let res, added = 0;
-      editNotes('左右を反映しました', notes => {
-        // 打った時刻を、録音の中の秒に直す
-        const taps = r.taps.map(x => ({ t: tl.start + x.t * tl.speed, hand: x.hand }));
-        res = assignHands(notes, taps, 0.2 * tl.speed);
-        if ($('hAdd').checked) {
-          for (const x of res.rest) {
-            if (x.t < 0 || x.t > s.dur || notes.some(n => Math.abs(n.t - x.t) < 0.07)) continue;
-            notes.push({ t: Math.round(x.t * 1000) / 1000, s: 1, h: x.hand }); added++;
-          }
-          notes.sort((a, b) => a.t - b.t);
-        }
-      });
-      $('hState').textContent = r.taps.length + '打のうち、' + res.assigned + '個の音に左右を付けました。'
-        + (added ? '音を' + added + '個足しました。' : res.rest.length ? res.rest.length + '打は近くに音がありませんでした。' : '');
-    }
+    notes: [], missAt: 0, tapCount: 0, endK: 0, timeOf() { return Infinity; }, playAt() {},
+    onFrame: takeFrame, onStop: takeStopped
   }).then(r => { if (!r) closeGame(); });
 }
-function assignHit(surface, hand, stamp) {
-  const r = run, t = perfToAudio(stamp) - S.set.offsetMs / 1000 - r.t0;
-  if (t < -0.2) return;
-  r.taps.push({ t, hand });
-  // 打った手を、流れている譜面にもすぐ出す
-  let best = null;
-  for (const c of r.tl.cells) { const d = Math.abs(c.t - t); if (d < 0.2 && (!best || d < Math.abs(best.t - t))) best = c; }
-  if (best) { best.hand = hand; view.lines[best.li].cells[best.ci].hand = hand; view.nowLi = null; view.onCell = null; setFeedback(HAND_JA[hand], 'perfect'); }
-  else setFeedback('近くに音がありません', 'near');
+function takeFrame(r, heard) {
+  const rel = heard - r.t0, ci = $('countin'), tl = r.tl;
+  ci.hidden = rel >= 0 || -rel > 4 * r.beat;
+  if (rel < 0) ci.textContent = String(Math.min(4, Math.ceil(-rel / r.beat)));
+  const at = tl.start + Math.max(0, rel) * tl.speed;
+  let li = r.from;
+  while (li < r.to && at >= r.lines[li + 1].start) li++;
+  let on = null;
+  view.lines[li].cells.forEach((c, i) => { if (rel >= 0 && c.at <= at + 0.05) on = i; });
+  showNow(li, on);
+  const strip = $('nowLine').querySelector('.strip');
+  if (strip) {   // いま段のどこを流しているかの縦線
+    let head = strip.querySelector('.playhead');
+    if (!head) { head = el('div', { class: 'playhead' }); strip.append(head); }
+    const a = r.lines[li].start, b = r.lines[li].end;
+    head.hidden = rel < 0 || at > b;
+    head.style.left = (3 + 94 * Math.max(0, Math.min(1, (at - a) / Math.max(0.1, b - a)))) + '%';
+  }
+  $('gsub').textContent = (rel < 0 ? 'まもなく ' + (r.from + 1) + '段目' : (li + 1) + '段目') + '（' + (r.from + 1) + '〜' + (r.to + 1) + '段目）　叩いた数 ' + r.taps.length;
+  if (rel > tl.dur + 0.4) { stopRun('end'); return; }
+  drawLane(r, heard);
 }
-$('hGo').addEventListener('click', startAssign);
-$('hDelMode').addEventListener('click', () => { delMode = !delMode; refreshRecEditor(); });
+function takeHit(surface, hand, stamp) {
+  const r = run, tl = r.tl, t = perfToAudio(stamp) - S.set.offsetMs / 1000 - r.t0;
+  if (t < -0.2 || t > tl.dur + 0.3) return;
+  r.taps.push({ t, hand, surface });
+  const word = (surface === 'rim' ? 'カッ' : 'ドン') + '　' + HAND_JA[hand];
+  if (r.mode === 'hand') {   // 打った手を、近くの音にすぐ出す
+    let best = null;
+    for (const c of tl.cells) { const d = Math.abs(c.t - t); if (d < 0.2 && (!best || d < Math.abs(best.t - t))) best = c; }
+    if (best) { best.hand = hand; view.lines[best.li].cells[best.ci].hand = hand; view.nowLi = null; view.onCell = null; setFeedback(HAND_JA[hand], 'perfect'); }
+    else setFeedback('近くに音がありません', 'near');
+    return;
+  }
+  const at = tl.start + t * tl.speed;
+  let li = r.from;
+  while (li < r.to && at >= r.lines[li + 1].start) li++;
+  const role = surface === 'rim' ? 'ka' : 'don', cells = view.lines[li].cells;
+  cells.push({ text: '', role, hand, auto: null, at, idx: -1 });
+  cells.sort((a, b) => a.at - b.at);
+  tl.cells.push({ li, ci: -1, t, at, idx: -1, role, text: '', hand, onBeat: false, lineStart: false, win: 0.1 });
+  view.nowLi = null; view.onCell = null;
+  setFeedback(word, 'perfect');
+}
+function takeStopped(r, reason) {
+  closeGame(); view.nowLi = null; view.onCell = null;
+  const s = song(), tl = r.tl;
+  if (!r.taps.length) { refreshPractice(); toast('打った音がありませんでした。何も変えていません'); return; }
+  const taps = r.taps.map(x => ({ t: tl.start + x.t * tl.speed, hand: x.hand, surface: x.surface }));
+  let end = tl.end;
+  if (reason !== 'end') {   // 途中でやめたら、やめた所までを置きかえる
+    const stopped = tl.start + (perfToAudio(performance.now()) - r.t0) * tl.speed;
+    end = Math.min(tl.end, Math.max(stopped, taps[taps.length - 1].t + 0.05));
+  }
+  take = { songId: s.id, taps, factor: 1, opt: { mode: r.mode, start: tl.start, end, speed: tl.speed, from: r.from, to: r.to }, before: { notes: clone(s.notes), lines: s.lines.slice(), unit: s.unit } };
+  commitTake();
+  if (!document.hidden) { showTab('edit'); $('hDone').scrollIntoView({ block: 'center' }); }
+}
+// 直前の記録を（そろえる細かさ factor で）曲に反映する
+function commitTake() {
+  const s = S.songs.find(x => x.id === take.songId), o = take.opt;
+  const unit = o.mode === 'hand' ? 0 : songUnit(s, take.before.unit, take.taps);
+  const grid = Math.min(0.7, Math.max(0.045, unit * take.factor));
+  const lag = S.set.takeLag === null ? undefined : S.set.takeLag * o.speed;
+  const res = applyTake(take.before.notes, take.taps, Object.assign({ unit: grid, ref: (s.ref || []).map(r => r[0]), dur: s.dur, lag }, o));
+  // 長めの記録で録音とよく合ったら、打つ時刻のずれ（流している時間で何秒）を覚えて、次の短い記録に使う
+  if (o.mode !== 'hand' && take.taps.length >= 20 && res.matched >= 0.55) S.set.takeLag = res.shift / o.speed;
+  s.notes = res.notes;
+  if (o.mode !== 'hand') s.unit = unit;
+  s.lines = fitLines(take.before.lines, s.notes);
+  saveNow(); refreshRecEditor(); refreshPractice();
+  if (o.mode === 'hand') {
+    $('hState').textContent = take.taps.length + '打のうち、' + res.assigned + '個の音に左右を付けました。' + (res.rest ? res.rest + '打は近くに音がありませんでした。' : '');
+    return;
+  }
+  const ms = Math.round(res.shift * 1000), line = recLines(s)[o.from], words = kuchiOf(s, line);
+  $('hState').textContent = (o.from + 1) + (o.to > o.from ? '〜' + (o.to + 1) : '') + '段目を記録しました。' + take.taps.length + '打を刻み（' + grid.toFixed(2) + '秒）にそろえて、' + res.added + '個の音にしました。'
+    + (Math.abs(ms) >= 20 ? '打つ時刻が全体に' + Math.abs(ms) + 'ms' + (ms > 0 ? '遅れ' : '早く') + 'ていた分も直しています。' : '') + (words ? ' ' + (o.from + 1) + '段目: ' + words : '');
+}
+$('hGo').addEventListener('click', startTake);
+$('hMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { takeMode = b.dataset.mode; refreshRecEditor(); } });
+$('hTool').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chipTool = b.dataset.tool; refreshRecEditor(); } });
+$('hAll').addEventListener('click', () => { $('hTo').value = String(song().lines.length - 1); });
+$('hPlay').addEventListener('click', () => { if (take) playRange(take.opt.from, take.opt.to); });
+$('hNext').addEventListener('click', () => {
+  if (!take) return;
+  const n = song().lines.length, from = take.opt.to + 1;
+  if (from >= n) { toast('最後の段まで記録しました'); return; }
+  const to = Math.min(n - 1, from + take.opt.to - take.opt.from);
+  $('hFrom').value = String(from); $('hTo').value = String(to);
+  toast((from + 1) + '段目からにしました。「叩いて記録する」を押してください');
+  $('hGo').scrollIntoView({ block: 'center' });
+});
+$('hUndo').addEventListener('click', () => {
+  if (!take) return;
+  const s = S.songs.find(x => x.id === take.songId), before = take.before;
+  take = null;
+  restoreSong(s, before);
+  toast('記録する前に戻しました');
+});
+for (const [id, k] of [['hFiner', 0.5], ['hCoarser', 2]]) $(id).addEventListener('click', () => {
+  if (!take) return;
+  const next = take.factor * k;
+  if (next < 0.25 || next > 4) { toast('これ以上は変えられません'); return; }
+  stopRun('user'); take.factor = next; commitTake();
+});
 twoStep($('hClear'), 'もう一度押すと全部消します', () => editNotes('左右を全部消しました', notes => notes.forEach(n => { n.h = null; })));
-$('recSound').addEventListener('change', () => { stopRun('user'); S.set.recSound = $('recSound').value; save(); });
+twoStep($('hWipe'), 'もう一度押すと全部消します', () => editNotes('太鼓の音を全部消しました', notes => { notes.splice(0); }));
+twoStep($('hAuto'), 'もう一度押すと戻します', () => editNotes('自動で拾った音に戻しました', notes => { notes.splice(0, notes.length, ...(song().ref || []).map(r => ({ t: r[0], s: r[1], h: null }))); }));
+// 音源ファイルを、変換せずにそのまま曲にする（音は端末の中だけに置く）
+async function importAudioFile(f) {
+  stopRun('user');
+  if (f.size > 80e6) { toast('ファイルが大きすぎます（80MBまで）'); return false; }
+  if (!ensureAudio()) return false;
+  toast('音を読み込んでいます…');
+  try {
+    const data = await f.arrayBuffer();
+    const buf = await new Promise((ok, ng) => ac.decodeAudioData(data.slice(0), ok, ng));
+    if (buf.duration > 900) { toast('15分より長い録音は読み込めません'); return false; }
+    const dur = Math.round(buf.duration * 1000) / 1000, id = 'raw-' + Date.now().toString(36);
+    let name = f.name.replace(/\.[^.]+$/, '') || '録音';
+    const file = name.slice(0, 80);
+    // 同じ録音（名前と長さが同じ）を読み直したら、叩いた譜面は残して音だけ入れ直す。控えから戻したときもこれで音が付く
+    const known = S.songs.find(x => x.kind === 'rec' && x.raw && x.file === file && Math.abs(x.dur - dur) < 0.05);
+    if (known) {
+      const kept = await putAudio(known.audioId, { orig: data });
+      decoded = null; segCache.clear();
+      changeSong(known.id); saveNow(); showTab('edit');
+      if (!kept) showError('音を端末に保存できませんでした。この画面を閉じると、もう一度読み込みが必要です。');
+      toast('「' + known.name + '」の音を入れ直しました。太鼓の譜面はそのままです');
+      return true;
+    }
+    if (S.songs.some(x => x.name === name)) name += '（録音そのまま）';
+    const lines = [0];
+    for (let t = 5; t < dur - 2; t += 5) lines.push(t);
+    const s = cleanRec({ kind: 'rec', raw: true, id, name, file, dur, beat: 0.5, notes: [], lines, ref: lowOnsets(buf.getChannelData(0), buf.sampleRate).map(t => [t, 1]) });
+    if (!s) { toast('短すぎる録音は読み込めません'); return false; }
+    const saved = await putAudio(id, { orig: data });
+    S.songs.push(s); decoded = null; segCache.clear();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    changeSong(id); saveNow(); showTab('edit');
+    if (!saved) showError('音を端末に保存できませんでした。この画面を閉じると、もう一度読み込みが必要です。');
+    toast('「' + name + '」を読み込みました。録音を流しながら叩いて、太鼓を記録してください');
+    return true;
+  } catch (e) {
+    showError('この音源は読み込めませんでした（' + (e && e.message || e) + '）。m4a・mp3・wav のファイルを選んでください。');
+    return false;
+  }
+}
+$('recSound').addEventListener('change', () => { stopRun('user'); S.set.recSound = $('recSound').value; save(); refreshPractice(); });
 $('recFile').addEventListener('change', () => {
   const f = $('recFile').files[0];
   if (!f) return;
+  if (!/\.json$/i.test(f.name) && f.type !== 'application/json') { importAudioFile(f); $('recFile').value = ''; return; }
   const rd = new FileReader();
   toast('読み込んでいます…');
   rd.onload = () => { importText(String(rd.result)); $('recFile').value = ''; };
@@ -1939,6 +2356,22 @@ function importText(text) {
   toast('曲' + songs.length + '件・記録' + added.length + '件を読み込みました', () => { S = before; changeSong(S.cur); refreshSettings(); });
   return true;
 }
+// 控え（曲と記録。録音の音は入らない）をファイルにする。iPhone では共有の画面から「ファイルに保存」を選ぶ
+async function saveBackup() {
+  saveNow();
+  const d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const file = new File([exportText()], '太鼓の控え_' + stamp + '.json', { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); toast('控えを渡しました。「ファイルに保存」を選んでいれば残っています'); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = el('a', { href: URL.createObjectURL(file), download: file.name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast('控えのファイルを保存しました');
+}
+$('expFile').addEventListener('click', saveBackup);
+$('hSave').addEventListener('click', saveBackup);
 $('exp').addEventListener('click', () => { $('io').value = exportText(); $('io').focus(); $('io').select(); toast('書き出しました。コピーしてメモ帳に残してください'); });
 $('copy').addEventListener('click', () => {
   if (!$('io').value) $('io').value = exportText();
