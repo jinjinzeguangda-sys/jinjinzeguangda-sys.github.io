@@ -79,7 +79,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <li>最初の数字は出ました（11/5 朝・読み取りだけ）。重さが測れている出品は約15%→36%、測れている872口の赤字は13口・−$51。残りは『重さが分からない米国向け1,464口』です。</li>
 <li>次の仕事: その1,464口の重さを取る（梱包サイズ＝ホビーサーチ → Amazonの順）。Amazonを叩くので、自動出品・価格監視・Shopeeと重ならない時間に、1日の上限を決めて少しずつ。ホビーサーチは11/2 20:37から403なので、解けたかを <code>curl</code> 1回だけで確かめてから。</li>
 <li>再測定のコマンド（Macのターミナル・どこでも・読み取りのみ）: <code>~/.venvs/ebay/bin/python3 -P …/ship_weight_measure_20261105.py</code>。入力の写し（<code>price_audit/_in/</code>）は11/4 17:29のもの。出品一覧を取り直したら差し替える。</li>
-<li>起点になる資料: 記憶 <code>~/.claude/projects/-Users-hiroshi164-Documents/memory/a-pricing-formula-that-ignores-shipping.md</code>。父のフォルダの <code>shipping_cost.py</code>（重さ別の実費の推定）・<code>shipping_gate.py</code>（本番のどこからも呼ばれていません）・<code>amazon_to_ebay.py</code> の <code>calc_price</code>（送料は固定値）。</li>
+<li>起点になる資料: 記憶 <code>~/.claude/projects/-Users-…-Documents/memory/a-pricing-formula-that-ignores-shipping.md</code>。父のフォルダの <code>shipping_cost.py</code>（重さ別の実費の推定）・<code>shipping_gate.py</code>（本番のどこからも呼ばれていません）・<code>amazon_to_ebay.py</code> の <code>calc_price</code>（送料は固定値）。</li>
 <li>配送ポリシーを増やすなど、eBay側の設定を変えるのは、あなた（または父）の手です。本番ファイルの書き換えも、あなたの端末で適用します。</li>
 </ol>
 <h2>いまの状態（11/28 17:55）</h2>
