@@ -1,0 +1,85 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="light dark"><title>項目40 決まったこと</title><style>
+:root{--bg:#fafaf7;--fg:#1c1d1f;--mut:#5d6168;--line:#dcdcd4;--card:#fff;--acc:#245b8f;--soft:#eef2f5;--need:#c2600a;--ok:#2f7d4f;--bot:#6b5fb5;--wait:#5d6b7a;--skip:#9a9da1;--red:#b3261e;--tap:rgba(36,91,143,.15)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--fg:#e8e9ea;--mut:#a3a8ae;--line:#34383d;--card:#1d2024;--acc:#7fb2e0;--soft:#1f2429;--need:#f0a04b;--ok:#6cc08b;--bot:#a79df0;--wait:#93a3b5;--skip:#7d8187;--red:#ff8a7a;--tap:rgba(127,178,224,.18)}}
+:root[data-theme="dark"]{--bg:#15171a;--fg:#e8e9ea;--mut:#a3a8ae;--line:#34383d;--card:#1d2024;--acc:#7fb2e0;--soft:#1f2429;--need:#f0a04b;--ok:#6cc08b;--bot:#a79df0;--wait:#93a3b5;--skip:#7d8187;--red:#ff8a7a;--tap:rgba(127,178,224,.18)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;padding:0 16px calc(32px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.wrap{max-width:720px;margin:0 auto;padding-top:calc(14px + env(safe-area-inset-top))}
+h1{font-size:1.45rem;line-height:1.35;margin:.3em 0 .1em;text-wrap:balance}
+h2{font-size:1.15rem;margin:1.6em 0 .4em;padding-bottom:.25em;border-bottom:1px solid var(--line);text-wrap:balance}
+h3{font-size:1rem;margin:1.2em 0 .3em}
+p{margin:.55em 0}a{color:var(--acc)}small,.meta,.note{color:var(--mut)}.meta{font-size:.86rem;margin:.1em 0}
+.lead{color:var(--mut);font-size:.92rem}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:.8em 0;font-size:.92rem}
+ul.list{list-style:none;margin:.4em 0;padding:0}ul.list>li{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;margin:8px 0}
+ul.list p{margin:.25em 0}
+details{margin:.5em 0}summary{cursor:pointer;color:var(--acc);padding:6px 0;line-height:1.5}
+details p{margin:.4em 0}
+a.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;margin:10px 0;-webkit-tap-highlight-color:rgba(36,91,143,.15)}
+a.card p{margin:.3em 0}.k{color:var(--mut);font-size:.82rem}.pill{display:inline-block;font-size:.8rem;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 10px;margin-top:2px}
+.more{color:var(--acc);font-size:.9rem}
+.head{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:.6em 0 1em}
+.head p{margin:.35em 0}
+.tw{overflow-x:auto;margin:.7em 0;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;font-size:.88rem;min-width:100%}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--soft)}
+blockquote{margin:.7em 0;padding:.2em 14px;border-left:4px solid var(--acc);background:var(--soft)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--soft);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+ol,ul{padding-left:1.4em}li{margin:.2em 0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0;font-size:.95rem}.nav a{display:inline-block;padding:10px 0;min-height:44px}
+.foot{margin-top:30px;color:var(--mut);font-size:.8rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.8em 0 1.2em}
+a.tile{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:76px;-webkit-tap-highlight-color:var(--tap)}
+a.tile b{display:block;font-size:1.7rem;line-height:1.2;color:var(--acc)}a.tile span{display:block;font-size:.84rem;color:var(--mut);line-height:1.4}
+details.row{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;margin:8px 0}
+details.row>summary{display:block;list-style:none;color:var(--fg);padding:10px 0;min-height:44px;line-height:1.5;-webkit-tap-highlight-color:var(--tap)}
+details.row>summary::-webkit-details-marker,details.grp>summary::-webkit-details-marker{display:none}
+details.row .sub{display:block;font-size:.82rem;color:var(--mut);margin-top:2px}
+details.row[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+ul.plain{margin:.3em 0 .6em;padding-left:1.2em}ul.plain li{margin:.35em 0;font-size:.92rem}
+a.card .no{font-size:.78rem;color:var(--mut);margin:0}a.card .ttl{font-weight:700;margin:.15em 0}a.card .vd{font-size:.9rem;margin:.25em 0}
+a.card .ac{font-size:.88rem;color:var(--mut);margin:.25em 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.toc{position:-webkit-sticky;position:sticky;top:0;z-index:5;margin:0 -16px;padding:env(safe-area-inset-top) 8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.tocin{display:flex;max-width:720px;margin:0 auto}
+.toc a{flex:1 1 auto;display:block;text-align:center;line-height:44px;min-height:44px;padding:0 4px;font-size:.8rem;font-weight:600;color:var(--acc);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:var(--tap)}
+.toc+.wrap{padding-top:10px}
+h2,details.grp,details.row{scroll-margin-top:calc(54px + env(safe-area-inset-top))}
+.hand .ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;line-height:1.45}
+.hand .wl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.82rem;color:var(--mut)}
+.hand .when{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand .hid{flex:none;font-size:.7rem}
+.hand .now{flex:none;font-size:.72rem;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:99px;padding:0 7px}
+.hand .dsc{display:block;margin-top:2px;font-size:.86rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand[open] .ttl{display:block}.hand[open] .when{white-space:normal}.hand[open] .dsc{display:none}
+details.grp{--gc:var(--line);border:1px solid var(--line);border-left:5px solid var(--gc);background:var(--soft);border-radius:12px;margin:10px 0;padding:0 10px}
+details.g-need{--gc:var(--need)}details.g-none{--gc:var(--ok)}details.g-claude{--gc:var(--bot)}details.g-wait{--gc:var(--wait)}details.g-skip{--gc:var(--skip)}
+details.grp>summary{display:block;list-style:none;color:var(--fg);padding:9px 2px;-webkit-tap-highlight-color:var(--tap)}
+.gh{display:grid;grid-template-columns:1fr auto 18px;column-gap:8px;align-items:center;min-height:44px}
+.gl{grid-column:1;grid-row:1;font-weight:700;line-height:1.4}.gn{grid-column:2;grid-row:1;font-weight:700;white-space:nowrap}
+.gh::after{content:"›";grid-column:3;grid-row:1;text-align:center;color:var(--mut);font-size:1.3rem;line-height:1;transition:transform .15s}
+details.grp[open]>summary .gh::after{transform:rotate(90deg)}
+.gs{grid-column:1/-1;grid-row:2;font-size:.8rem;color:var(--mut);line-height:1.5}
+details.grp[open]{padding-bottom:6px}details.grp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.gsub{font-size:.8rem;font-weight:600;color:var(--mut);margin:12px 2px 2px}
+details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;font-size:.9rem;font-weight:600;color:var(--acc);-webkit-tap-highlight-color:var(--tap)}
+</style></head><body><div class="wrap"><p class="nav"><a href="index.html">‹ 一覧</a></p>
+
+<div class="head">
+  <p><span class="k">決めたこと:</span> <b>Amazonのビジネス会員・Duoに登録するか（11/29 本人: まずメリットを知りたい）</b></p>
+  <p><span class="k">判定:</span> <span class="j">⏳ 判断はこれから: Duoの配送特典は仕入れ(再販)に使えない／まだ登録していない</span></p>
+  <p><span class="k">実際:</span> (11/29 に調べた) プライム会員なら、Duo(事業用の特典・1人)は追加料金なし。事業用の注文でも無料配送・お急ぎ便・日時指定・限定価格が使えます。ただし規約は、この配送特典を再販目的の購入に使うことを禁じています。個人のプライム特典も同じなので、いまの仕入れに使っていれば規約に触れる可能性があります(確信 中〜高・原文の画面は未確認)。</p>
+  <p class="actline"><span class="k">あなたがやること:</span> <b>下の『原文』の規約を自分の画面で開いて確かめる。いまの仕入れ(プライム会員での購入)をどうするかを父と決める</b></p>
+</div>
+
+<h2>本人の方針（今後こうしたい）</h2>
+<blockquote><p>「父はプライム会員。メリットがあればビジネス会員とかDuoに登録したい」</p><p class="note">本人の発言・2026-11-29 15時台（ターミナル）</p></blockquote>
+<blockquote><p>「ビジネス会員とかDuoがどんなメリットがあるのかをまず知りたい」</p><p class="note">本人の発言・2026-11-29 15時台（ターミナル）</p></blockquote>
+<blockquote><p>「資料にも反映して」</p><p class="note">本人の発言・2026-11-29 15時台（ターミナル）</p></blockquote>
+<p><span class="k">（解釈）</span> 目的は、会員の特典で仕入れや発送の流れが得に、または楽になるかを見極めること、と読みました（確信 中〜高）。</p>
+
+<h2>再開するとき（次にやること）</h2>
+<ol>
+<li>本人・父が原文を確かめて、無料アカウントや Duo を作るかを決める。</li>
+<li>作る場合は、先にアカウント規約で再販目的の購入の扱いを確かめる。</li>
+</ol>
+<h2>3つの違い</h2><div class="tw"><table><tr><th>できること</th><th>無料のAmazonビジネス</th><th>Duo</th><th>有料プラン</th></tr><tr><td>年会費</td><td>0円</td><td>プライム会員は0円(1人)</td><td>Essentials 5,900円(5人まで)・Small 13,500円(20人まで)</td></tr><tr><td>法人価格・まとめ買い値引き(対象の商品だけ)</td><td>あり</td><td>あり</td><td>あり</td></tr><tr><td>適格請求書(インボイス)・見積書</td><td>あり</td><td>あり</td><td>あり</td></tr><tr><td>請求書払い(まとめて後払い・手数料無料・審査あり)</td><td>あり</td><td>あり(支払期日の延長は不可)</td><td>あり(延長は上位プランだけ)</td></tr><tr><td>無料配送・お急ぎ便・日時指定・まとめてお届け便</td><td>会員特典なし</td><td>あり</td><td>あり</td></tr><tr><td>限定価格・先行セール</td><td>なし</td><td>あり</td><td>あり</td></tr><tr><td>購買の分析画面・購入ルールや承認</td><td>未確認</td><td>なし</td><td>あり</td></tr></table></div><h2>父にとっての意味(私の考え)</h2><ul><li>仕入れ: Duoの主な特典(配送)は再販目的の購入に使えないので、仕入れの得にはなりません。</li><li>梱包材・テープ・インクなど自分の事業で使う物: 事業の注文と家の注文を分けられ、請求書がまとまります。配送の特典も使えます。</li><li>法人価格: 模型などの仕入れ品に付くかは調べていません。無料アカウントで再販目的の購入が認められるかも未確認です。</li><li>インボイス・消費税の扱いは、経理か税理士の確認が要ります。</li></ul><h2>注意: いまの仕入れ</h2><p>直近30日(10/30〜11/29)で仕入れの印がある注文92件のうち、34件がAmazonでした。父はプライム会員なので、特典の付いた注文で仕入れていれば規約に触れる可能性があります。違反した場合の扱いは調べていません。</p><h2>前の回答の訂正</h2><p>11/29午後に『プライムは仕入れの送料と速さに役立つ』と答えたのは誤りでした。規約を確かめていませんでした。</p><h2>登録する場合(父がする)</h2><ol><li>個人用とは別のメールアドレスで、Amazonビジネスのアカウントを作る。</li><li>事業の確認を受ける(個人事業主は開業届か確定申告書の写し、という解説があります・確信 低〜中)。</li><li>Duoは、個人のプライムのアカウントと紐づける(紐づけの変更は90日に1回)。</li></ol><p>登録・規約の同意・パスワードの入力は、Claudeはしません。</p><h2>原文</h2><ul><li><a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=G2B9L3YR7LR8J4XP" rel="noopener noreferrer">Amazonプライム会員規約</a></li><li><a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=202159880" rel="noopener noreferrer">Businessプライム利用規約</a></li><li><a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=202195970" rel="noopener noreferrer">Businessプライムの特典と料金</a></li><li><a href="https://www.amazon.co.jp/gp/help/customer/display.html?nodeId=202119380" rel="noopener noreferrer">Amazonビジネス アカウント規約</a></li><li><a href="https://www.aboutamazon.jp/news/b2b/business-prime-duo" rel="noopener noreferrer">Duoの発表(Amazon)</a></li></ul>
+
+<div class="nav"><a href="p39.html">‹ 前の項目</a><span></span></div><p class="nav"><a href="index.html">‹ 一覧にもどる</a></p></div></body></html>
