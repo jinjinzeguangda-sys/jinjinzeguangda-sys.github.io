@@ -77,8 +77,8 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <h2>再開するとき（次にやること）</h2>
 <ol>
 <li>「完了印」が出たら、理由ごとに約30件を抜き出して、救える割合を実測します。</li>
-<li>先に、台帳に JAN・梱包サイズ・価格・写真のURLを残すパッチは用意できました（11/5 18:27・自己試験33項目すべて合格・本番は未適用）。道具 <code>…/apply_reject_extra.py</code>。見るだけ（Macのターミナル・どのフォルダでも可）: <code>~/.venvs/ebay/bin/python3 -P …/apply_reject_extra.py</code>。入れるのは自動出品が止まっている時に <code>… --apply</code>（動いている間は道具が断ります）。戻すのは <code>… --apply --revert</code>。</li>
-<li>ホビーサーチのブラウザ取得が半分以上の商品で失敗している件（WBS T1123・11/5 18:35の数字）: 診断差分 <code>…/T1123_build_fail_log.diff</code>（今日の本番に当たる確認済み・未適用）。入れた後の最初の走行で <code>grep -n 'T1123' ~/Library/CloudStorage/OneDrive-個人用/ドキュメント/父eBay/ebay_auto_log.txt</code>（OneDrive配下なので時間の上限をつけて）を読み、最初の失敗の理由を確定します。予備の道具 <code>…/apply_hs_trace.py</code> もありますが、役目が重なります。</li>
+<li>先に、台帳に JAN・梱包サイズ・価格・写真のURLを残すパッチは用意できました（11/5 18:27・自己試験33項目すべて合格・その後 11/7 朝に本番へ入り、見送った商品のJAN・梱包サイズ・価格・写真URLを台帳に残しています・12/1確認）。道具 <code>…/apply_reject_extra.py</code>。見るだけ（Macのターミナル・どのフォルダでも可）: <code>~/.venvs/ebay/bin/python3 -P …/apply_reject_extra.py</code>。入れるのは自動出品が止まっている時に <code>… --apply</code>（動いている間は道具が断ります）。戻すのは <code>… --apply --revert</code>。</li>
+<li>ホビーサーチのブラウザ取得が半分以上の商品で失敗している件（WBS T1123・11/5 18:35の数字）: 診断差分 <code>…/T1123_build_fail_log.diff</code>（11/7〜8に本番へ適用済み・12/1確認）。入れた後の最初の走行で <code>grep -n 'T1123' ~/Library/CloudStorage/OneDrive-個人用/ドキュメント/父eBay/ebay_auto_log.txt</code>（OneDrive配下なので時間の上限をつけて）を読み、最初の失敗の理由を確定します。予備の道具 <code>…/apply_hs_trace.py</code> もありますが、役目が重なります。</li>
 <li>見る順番の目安（私の考え）: 梱包サイズ（692件）、写真（1,020件）、在庫切れ・予約（次の項目）の順。ただし梱包サイズ見送りの一部は、上のホビーサーチ取得の失敗が原因かもしれないので、先にそちらを確定します。</li>
 <li>出品の公開はあなたの手です。Amazonは、出品ジョブ・価格監視・Shopeeと同時に叩きません。</li>
 </ol>
