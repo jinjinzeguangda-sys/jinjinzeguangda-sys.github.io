@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成長プランと自動化 6</title>
+<style>
+  :root { color-scheme:light; --bg:#fbfbf9; --fg:#1d2230; --muted:#5d6475; --line:#cfd2da; --accent:#1f5fbf; --hover:#f0f2f7; --card:#ffffff; --sb:#b9bfcc; --cmd:#0b4fb3; --cmdbg:#eaf2ff; --cmdline:#9ec1f2; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme:dark; --bg:#14171f; --fg:#e8eaf0; --muted:#a2a9ba; --line:#3a4050; --accent:#8db4f5; --hover:#1c212c; --card:#1a1e28; --sb:#4a5166; --cmd:#9cc4ff; --cmdbg:#16233b; --cmdline:#35527f; }
+  }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#14171f; --fg:#e8eaf0; --muted:#a2a9ba; --line:#3a4050; --accent:#8db4f5; --hover:#1c212c; --card:#1a1e28; --sb:#4a5166; --cmd:#9cc4ff; --cmdbg:#16233b; --cmdline:#35527f; }
+  /* コマンドは青い等幅のブロック＋コピーボタン（2026-11-06 本人「コマンドがわかりづらいので、コマンドは青にするとかして色を変えて」） */
+  .cmdbox { display:flex; gap:8px; align-items:flex-start; margin:6px 0 10px; }
+  .cmdbox code.cmd { flex:1 1 auto; min-width:0; display:block; padding:9px 12px; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:15px; line-height:1.55; color:var(--cmd); background:var(--cmdbg); border:1px solid var(--cmdline); border-left:4px solid var(--cmd);
+    white-space:pre-wrap; word-break:break-all; user-select:all; }
+  /* 実行したらチェック（2026-11-15 本人「コマンドの左側にチェックボックスを用意して、実行したら私がチェックを入れるようにしたい」）。
+     チェックはこのブラウザにだけ残る（私には届かない）。私は別に、実物（控え・状態・launchd）から『実行されたか』を調べる（hand_exec_check.py） */
+  label.cmdchk { flex:0 0 auto; display:grid; place-items:center; min-width:44px; min-height:44px; cursor:pointer; }
+  label.cmdchk input.cmdtick { width:24px; height:24px; margin:0; accent-color:var(--cmd); cursor:pointer; }
+  label.cmdchk input.cmdtick:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .cmdbox.ticked code.cmd { opacity:.55; border-left-color:var(--muted); }
+  .cmdbox.ticked::after { content:'実行済み'; flex:0 0 auto; align-self:center; font-size:13px; color:var(--muted); white-space:nowrap; }
+  button.cmdcopy { flex:0 0 auto; font:inherit; font-size:15px; padding:8px 14px; color:var(--cmd); background:var(--bg); border:1px solid var(--cmd); cursor:pointer; white-space:nowrap; }
+  button.cmdcopy:hover { background:var(--cmdbg); }
+  button.cmdcopy:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  /* 青=今打つコマンド／灰色の破線=戻し用（今は打たない）。2026-11-08 本人「資料は1字1句は読めない」＝色だけで見分けられるように */
+  .nocmd { flex-wrap:wrap; }
+  .nocmd code.cmd { color:var(--muted); background:var(--card); border:1px dashed var(--line); border-left:4px solid var(--muted); }
+  .nocmd button.cmdcopy { color:var(--muted); border-color:var(--line); }
+  .nocmdlabel { flex:0 0 100%; order:-1; font-size:14px; font-weight:700; color:var(--muted); }
+  .actline { margin:8px 0 0; font-size:17px; }
+  .actpill { display:inline-block; margin:0 0 4px; padding:1px 9px; font-size:14px; font-weight:700; border:1px solid var(--line); color:var(--muted); }
+  .actpill.need { color:var(--bg); background:var(--fg); border-color:var(--fg); }
+  /* スクロールバー（目次・本文・入力欄）も配色に合わせる。2026-11-02 本人「スクロールバーだけ色が違っててダサい」 */
+  html, .toc, textarea { scrollbar-color:var(--sb) transparent; }
+  .toc { scrollbar-width:thin; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+    font-size:19px; line-height:1.8; }
+  main { flex:1 1 0; min-width:0; max-width:1240px; margin:0; padding:28px 20px 56px; }  /* 2026-11-04 本人「左右の余白を減らせる？」: 860px中央寄せ→1240pxで目次の隣に寄せる */
+  h1 { font-size:26px; margin:0 0 2px; }
+  h2 { font-size:21px; margin:30px 0 6px; padding-top:16px; border-top:2px solid var(--fg); }
+  .asof { color:var(--muted); font-size:15px; margin:0 0 10px; }
+  p { margin:0 0 8px; }
+  .k { color:var(--muted); }
+  .j { font-weight:700; }
+  a.card { display:block; color:inherit; text-decoration:none; padding:16px 10px; border-top:1px solid var(--line); }
+  a.card:hover, a.card:focus-visible { background:var(--hover); outline:none; }
+  a.card:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  .more { color:var(--accent); font-size:16px; margin:0; }
+  .qbadge { color:var(--accent); font-size:16px; font-weight:700; margin:0 0 2px; }
+  main li a, main p a:not(.back) { color:var(--accent); }
+  a.back { color:var(--accent); text-decoration:none; font-size:16px; }
+  a.back:hover { text-decoration:underline; }
+  .head { padding:14px 0 6px; border-top:1px solid var(--line); margin-top:10px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 14px; font-size:17px; line-height:1.6; }
+  th, td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td.n { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  ul, ol { margin:4px 0 12px; padding-left:1.3em; }
+  li { margin:2px 0; }
+  .note { color:var(--muted); font-size:16px; }
+  details { margin-top:18px; border-top:1px solid var(--line); padding-top:10px; color:var(--muted); font-size:15px; }
+  details code { font-size:14px; word-break:break-all; }
+  /* 長い根拠を畳む部品（2026-11-04 本人「このページ情報多すぎて文章が読みづらいので、もっと読みやすくして」）。
+     技術メモ用の details は小さく薄いので、根拠用は本文と同じ大きさ・色にして、見出し(summary)だけ太くする */
+  details.ev { margin-top:10px; border-top:1px solid var(--line); padding-top:4px; color:var(--fg); font-size:inherit; }
+  details.ev > summary { cursor:pointer; font-weight:700; font-size:19px; padding:10px 0; }
+  details.ev > summary:hover { color:var(--accent); }
+  details.ev[open] > summary { margin-bottom:6px; }
+  details.ev code { font-size:15px; }
+  ul.lead { margin:8px 0 16px; }
+  ul.lead li { margin:8px 0; font-size:20px; line-height:1.7; }
+  blockquote { margin:8px 0 12px; padding:6px 16px; border-left:3px solid var(--accent); background:var(--card); }
+  blockquote p { margin:2px 0; }
+  .q { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); padding:12px 16px; margin:14px 0; }
+  .q label { display:block; padding:5px 0; cursor:pointer; }
+  .q input[type=radio], .q input[type=checkbox] { width:1.1em; height:1.1em; margin-right:8px; vertical-align:-0.1em; accent-color:var(--accent); }
+  .q textarea, #qout { width:100%; min-height:4.2em; margin-top:8px; padding:8px 10px; font:inherit; font-size:17px; line-height:1.6;
+    color:var(--fg); background:var(--bg); border:1px solid var(--line); }
+  .q textarea:focus-visible, #qout:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .rec { color:var(--accent); font-size:15px; }
+  button.copybtn { font:inherit; font-size:17px; padding:8px 18px; color:var(--bg); background:var(--accent); border:0; cursor:pointer; }
+  button.copybtn:hover { filter:brightness(1.1); }
+  .qstat { color:var(--muted); font-size:15px; }
+  .qfilter { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  button.qfbtn { font:inherit; font-size:16px; padding:6px 14px; color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:999px; cursor:pointer; }
+  button.qfbtn[aria-pressed="true"] { color:var(--bg); background:var(--fg); border-color:var(--fg); font-weight:700; }
+  li.qli.qhide { display:none; }
+  /* 一覧の質問をその場で開閉（2026-11-27） */
+  li.qli, .tb li.qrow { list-style:none; margin-left:-1.2em; }
+  details.qpeek { margin:4px 0; border-top:0; padding-top:0; color:var(--fg); font-size:inherit; }
+  details.qpeek > summary { cursor:pointer; color:var(--accent); padding:4px 0; }
+  details.qpeek > summary:hover { text-decoration:underline; }
+  details.qpeek > summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  details.qpeek[open] > summary { font-weight:700; }
+  .qpeekbody { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); padding:6px 16px; margin:6px 0 14px; }
+  ul.qopts { margin:4px 0 8px; }
+  .qpeekbody p { white-space:pre-line; }
+  a.qgo { font-weight:700; }
+  .q.qinline { background:transparent; border:0; padding:0; margin:6px 0; }
+  textarea.qout2 { display:none; width:100%; min-height:7em; padding:8px 10px; font:inherit; font-size:16px; color:var(--fg); background:var(--bg); border:1px solid var(--line); }
+  #qout { display:none; min-height:9em; }
+  /* 左側の目次（2026-11-02 本人「項目が多いのでページ左側に目次をつけて、クリックするとその項目まで飛べるように」） */
+  html { scroll-behavior:auto; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior:smooth; } }
+  .wrap { max-width:1760px; margin:0 auto; display:flex; align-items:flex-start; }
+  .toc { position:sticky; top:0; flex:0 0 300px; width:300px; height:100vh; overflow-y:auto; padding:26px 14px 26px 16px;
+    border-right:1px solid var(--line); font-size:15px; line-height:1.5; }
+  .toc .th { margin:0 0 8px; color:var(--muted); font-size:14px; font-weight:700; letter-spacing:.06em; }
+  .toc ol { list-style:none; margin:0; padding:0; }
+  .toc li { margin:0; }
+  .toc a { display:flex; gap:8px; padding:6px 8px; color:var(--fg); text-decoration:none; border-left:3px solid transparent; }
+  .toc a:hover, .toc a:focus-visible { background:var(--hover); outline:none; }
+  .toc a:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  .toc a[aria-current="page"] { border-left-color:var(--accent); background:var(--hover); font-weight:700; }
+  .toc .tn { flex:0 0 1.7em; color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }
+  .toc .tt { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  a.card:target { background:var(--hover); box-shadow:inset 4px 0 0 var(--accent); }
+  a.card, #tail { scroll-margin-top:12px; }
+  @media (max-width: 960px) {
+    .wrap { display:block; }
+    .toc { position:static; width:auto; height:auto; border-right:0; border-bottom:1px solid var(--line); padding:12px 12px; }
+  }
+  @media print {
+    @page { size:A4; margin:14mm; }
+    body { font-size:14px; line-height:1.6; background:#fff; color:#000; }
+    .toc { display:none; } .wrap { display:block; }
+    main { max-width:none; padding:0; } h1 { font-size:20px; } h2 { font-size:16px; margin-top:14px; }
+    a.card { padding:8px 0; } .more, a.back, button.copybtn, button.cmdcopy, label.cmdchk, #qout, .q textarea, textarea.qout2 { display:none !important; } table { font-size:13px; }
+  }
+
+  /* 目次の表示切替（⌘B） */
+  html.toc-hidden .toc { display:none; }
+  html.toc-hidden main { margin:0 auto; padding-top:56px; }
+  .tocbtn { display:none; position:fixed; top:10px; left:10px; z-index:5; font:inherit; font-size:15px; padding:6px 12px;
+    color:var(--fg); background:var(--card); border:1px solid var(--line); cursor:pointer; }
+  html.toc-hidden .tocbtn { display:block; }
+  .tocbtn:hover { background:var(--hover); }
+  .tocbtn:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .toc .th .hint { font-weight:400; letter-spacing:0; }
+  @media print { .tocbtn { display:none !important; } }
+
+  /* 表示の切替（ライト／ダーク） */
+  .themebtn { position:fixed; top:10px; right:14px; z-index:5; font:inherit; font-size:15px; padding:6px 12px;
+    color:var(--fg); background:var(--card); border:1px solid var(--line); cursor:pointer; }
+  .themebtn:hover { background:var(--hover); }
+  .themebtn:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  @media print { .themebtn { display:none !important; } }
+
+  /* 見出しの開閉 */
+  .sec-h { cursor:pointer; }
+  .sec-h::before { content:"\25BE"; display:inline-block; width:1.1em; color:var(--accent); font-size:.85em; }
+  .sec-h[aria-expanded="false"]::before { content:"\25B8"; }
+  .sec-h:hover { color:var(--accent); }
+  .sec-h:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .sec-body[hidden] { display:none; }
+  @media print { .sec-body[hidden] { display:block !important; } .sec-h::before { content:none !important; } }
+
+  /* 成長プラン資料の追加の見た目: 表の横スクロール枠・右寄せ・長い語の折り返し */
+  .tw { overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; margin:8px 0 14px; }
+  .tw table { margin:0; }
+  td.n, th.n { text-align:right; }
+  td code, th code, li code, p code { word-break:break-all; }
+  @media print { .tw { overflow:visible; } }
+</style>
+<script>try{var v=localStorage.getItem('dd:theme');if(v==='light'||v==='dark'){document.documentElement.setAttribute('data-theme',v);}}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="目次">
+<p class="th">目次 <span class="hint">（⌘B で隠す）</span></p>
+<ol>
+<li><a href="index.html"><span class="tn">≡</span><span class="tt">一覧（トップ）</span></a></li>
+<li><a href="d1.html" title="目標の道筋と期間（3つの目標）"><span class="tn">1</span><span class="tt">⏳ 目標の道筋と期間（3つの目標）</span></a></li>
+<li><a href="d2.html" title="今の本当の水準"><span class="tn">2</span><span class="tt">✅ 今の本当の水準</span></a></li>
+<li><a href="d3.html" title="11月の跳ねの正体"><span class="tn">3</span><span class="tt">✅ 11月の跳ねの正体</span></a></li>
+<li><a href="d4.html" title="利益の見方"><span class="tn">4</span><span class="tt">❓ 利益の見方</span></a></li>
+<li><a href="d5.html" title="成長を止める4つの壁"><span class="tn">5</span><span class="tt">✅ 成長を止める4つの壁</span></a></li>
+<li><a href="d6.html" aria-current="page" title="父の手作業の自動化の棚卸し（28個）"><span class="tn">6</span><span class="tt">✅ 父の手作業の自動化の棚卸し（28個）</span></a></li>
+<li><a href="d7.html" title="自分への反論と確かめ直し"><span class="tn">7</span><span class="tt">✅ 自分への反論と確かめ直し</span></a></li>
+<li><a href="d8.html" title="最初の2週間に私が進めること"><span class="tn">8</span><span class="tt">⏳ 最初の2週間に私が進めること</span></a></li>
+<li><a href="index.html#tail"><span class="tn">？</span><span class="tt">決めてほしいこと</span></a></li>
+</ol>
+</nav>
+<script>(function(){var n=document.querySelector('.toc'),c=n&&n.querySelector('[aria-current]');if(n&&c){n.scrollTop=Math.max(0,c.offsetTop-n.clientHeight/2);}})();</script>
+<button type="button" id="tocbtn" class="tocbtn" aria-label="目次を表示（⌘B）">☰ 目次（⌘B）</button>
+<script>(function(){var KEY='dd:toc-hidden',h=document.documentElement;function get(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}function put(v){try{localStorage.setItem(KEY,v?'1':'0');}catch(e){}}function apply(v){if(v){h.classList.add('toc-hidden');}else{h.classList.remove('toc-hidden');var n=document.querySelector('.toc'),c=n&&n.querySelector('[aria-current]');if(n&&c){n.scrollTop=Math.max(0,c.offsetTop-n.clientHeight/2);}}var b=document.getElementById('tocbtn');if(b){b.setAttribute('aria-expanded',v?'false':'true');}}function toggle(){var v=!h.classList.contains('toc-hidden');apply(v);put(v);}apply(get());document.addEventListener('keydown',function(e){if(e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&(e.key==='b'||e.key==='B'||e.code==='KeyB')){e.preventDefault();toggle();}});var b=document.getElementById('tocbtn');if(b){b.addEventListener('click',toggle);}})();</script>
+<button type="button" id="themebtn" class="themebtn" aria-label="表示をライトとダークで切り替える"></button>
+<script>(function(){var KEY='dd:theme',h=document.documentElement;function sys(){try{return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}}function cur(){return h.getAttribute('data-theme')||sys();}function label(){var b=document.getElementById('themebtn');if(b){b.textContent=(cur()==='dark')?'\u2600 ライト表示にする':'\u263E ダーク表示にする';}}label();var b=document.getElementById('themebtn');if(b){b.addEventListener('click',function(){var n=(cur()==='dark')?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem(KEY,n);}catch(e){}label();});}try{var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener){mq.addEventListener('change',label);}}catch(e){}})();</script>
+<main>
+<p><a class="back" href="index.html">‹ 一覧にもどる</a></p>
+<div class="head">
+  <p><span class="k">決めたこと:</span> <b>父の手作業の自動化の棚卸し（28個）</b></p>
+  <p><span class="k">判定:</span> <span class="j">✅作成（確信 中）</span></p>
+  <p><span class="k">実際:</span> 自動化済み4・途中13・未着手8・記録なし3。最も手つかずは発送の連鎖。</p>
+  <p class="actline"><span class="k">あなたがやること:</span> <b>なし（読み物です。読まなくても大丈夫）</b></p>
+</div>
+<p>内訳：自動化済み4（注文の取り込み・出品・価格監視・VeRO収集）／途中13／未着手8／記録なし3。</p>
+<ul>
+<li><b>最も手つかず＝発送の連鎖</b>：梱包・重さ入力・窓口への持ち込み・追跡番号のeBay入力が未着手。関税登録（Zonos）と送り状（国際郵便マイページ）だけが途中。追跡番号をeBayへ書くコードは0本。</li>
+<li>止まる理由（板の開いている手64件を1件ずつ分類）：技術で止まっているのは2件のみ。父に聞く／父のアカウント10・認証や物理作業9・時間待ち8・束ね済みで実は作業不要11・本人の目視や判断8・外向き不可逆の線8・別の質問の答え待ち3・個人用3・本人の端末で打つだけ2。</li>
+<li>取り組みの偏り：効果台帳727件のうち出品の補修41%・発送9%・仕入れ7%。<b>父の毎日の手作業を私が後回しにしていた</b>。</li>
+<li>古い手：11/16以前から開いたままが約24件（最古 H18＝11/4）。</li>
+<li>最初に自動化する3つ（仮説・確信 低）：①発送の入力一式（重さ・品名・申告額・宛先）を毎朝用意する（読み取りと下書きだけ）②購入案→カート→読み戻しの定例を磨く（12/3 に父が実際に使えたと報告）③追跡番号のeBay登録（権限の再同意と、荷物を出した確認が先）。</li>
+<li>詳細表：<code>~/.local/share/jinji_maintenance/autonomy/work/growth1203/manual_work_inventory.md</code></li>
+</ul>
+<p class="note">補足の表・元データ（押すと開きます。出所つき）</p>
+<details class="ev"><summary>(c) 一番先に自動化すると効く3つ（根拠の表と反対の見方つき）</summary>
+<p>注意: 注文→発送12.6日の内訳(買うまで／届くまで／梱包／出すまで)は未測定（B73・JAN2027）。以下の「売上への効き」はすべて仮説で、確信は低。</p>
+<div class="tw"><table style="min-width:650px">
+<tr><th>順位</th><th>自動化する内容</th><th>手数の削減(父の時間)</th><th>売上への効き</th><th>安全性</th></tr>
+<tr><td>1</td><td>発送の「入力一式」(重さ・品名・HS・申告額・宛先)を注文から毎朝自動で用意し、父は貼る・押すだけにする（米国=Zonos用シート／非米国=マイページ入力シート）</td><td>高: 発送の全件に効く(米国約58%・非米国約42%)</td><td>中: 「出すまで」を縮め、1月の発送5日化の前提(今は期限5営業日だと約95%が超過)に効く</td><td>高: 読み取りと下書きだけ。eBay・日本郵便・Zonosには書かない</td></tr>
+<tr><td>2</td><td>購入案→カート→読み戻しの定例を磨く(BUYS1〜6)＋買った後の予実差の記録</td><td>高: 未購入約221注文の比較・カート入れ</td><td>中: 仕入れ判断の質と、将来の買い付け任せの条件づくり</td><td>中〜高: 購入確定・支払いは人のまま</td></tr>
+<tr><td>3</td><td>追跡番号のeBay登録</td><td>中: 発送ごとに1回</td><td>中: 期限内追跡・未着の保護(配達予定日より前の登録が条件)・遅れは期限の日の夜に印を付ける荷に集中(16時前5%・16時以降52%・観察)</td><td>低〜中: eBayへの書き込み・再同意が必要・出す前に登録すると虚偽になる</td></tr>
+</table></div>
+<p>反対の見方（各1つ）:</p>
+<ol>
+<li>入力一式: 父は普段 Prepay アプリで1荷物ずつ写真を撮って登録し、Zonos CSVを作った記録は11/8を最後に見えない。使われていない部品に投資すると無駄になる。重さが取れない商品(引けたのは49件中15件)は結局止まる。</li>
+<li>購入案→カート: 買う店の選び方・まとめ買いは父の経験則が大きく、候補30件中37%が違う品だった。精度が上がるまでは、カートに入れた分を父が全部点検し直す二度手間になる。</li>
+<li>追跡番号: 荷物を窓口に出したと知っているのは父だけ。自動にすると「出していないのに登録」が起きうる。書込み権限を広げる作業は過去に設定の書き戻しで新しい鍵が消える事故が起きた(11/23〜24)。手でやる方が安全。</li>
+</ol>
+<p>ついでに: 追跡番号の自動登録は、実際の発送を速くはしない(物理の工程が先)。手数は減るが、12.6日そのものは縮まない。</p>
+</details>
+<p class="note">データ時点: 今日の板 today_board.json は 12/3 13:41 更新、売上台帳は 12/2 04:06 更新。<br>列: ①作業名 ②誰が ③頻度・件数(根拠) ④自動化の状態 ⑤止まっている理由 ⑥次の1手(Claudeが安全に進められるもの) ⑦難しさ ⑧出所と確信度<br>数字の前提: 注文は直近7日112件＝1日16.0件、30日353件(1日11.8件)、90日615件(1日6.8件)（売上台帳 12/2更新・注文の件数で、商品の個数ではない）。出所 reports/daily_refresh/now_state.json（確信 高）。</p>
+<details class="ev"><summary>(a) 棚卸し表: 仕入れ（M01〜M05・5個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M01</td><td>仕入れ先(駿河屋・Yahoo!・楽天・Amazon)を比べて購入案を決める</td><td>一部自動（価格表は自動・購入案はClaude・採否は本人）</td><td>未購入の注文 約221件(12/2 価格表・発送済み補正後)。案作りは水・土の週1〜2回</td><td>途中</td><td>精度: 「有力」の候補30件中 違う品11件(37%・11/29実測)。Amazonは規約が自動収集を認めないと読める(R171)。優先度</td><td>BUYS1(駿河屋「1点まで」の下見)・BUYS3(価格が古いことの検知)を道具にする(読み取りのみ)</td><td>中: 読み取りは自動化済み。誤同定と規約の危うさ</td><td>buy-plan-and-cart/SKILL.md・backlog BUYS1〜6・memory project-goal-hand-over…(高)</td></tr>
+<tr><td>M02</td><td>商品を各店のカートに入れる</td><td>一部自動（Claudeがブラウザ拡張で入れる・人が確認）</td><td>週1〜2回。12/3実測の反映は駿河屋 計画59注文中48・Yahoo! 45注文中26</td><td>途中</td><td>相手の仕様: Yahoo!は店数20で満杯・楽天の予約品はカート不可・Amazonは「人間確認」が出ると止まる（押さない）</td><td>BUYS2(カート反映の突合を道具に: 反映N/M点と不足の理由を自動で出す)</td><td>中</td><td>SKILL.md 学びの表(高)</td></tr>
+<tr><td>M03</td><td>購入を確定し支払う</td><td>父／本人（誰が何割かの記録なし。12/2に本人「Amazonで買う商品はもう父が買っている」と発言）</td><td>注文ごと（1日約16注文）</td><td>未着手</td><td>外向き・金銭・不可逆の線（R176）。BUY1129の目標は段階3＝「はい」1回で任せる。進む条件は2週間続けて 品違い0／予実差1割以内が9割／期限切れ0</td><td>BUYS5(買った後の予実差を記録)で条件の測定を先に作る</td><td>高: 金銭・カード・Amazon規約。公式経路(Amazon Business Ordering API)を個人事業主が使えるかは未確認</td><td>rules R176・memory BUY1129(中)</td></tr>
+<tr><td>M04</td><td>仕入れられない・品切れの注文をどうするか決める(待つ／取消／買い手に連絡)</td><td>父（方針は記録なし）</td><td>売り手側の取消は0件（取消34件=3.8%は全て買い手起点・11/17）。未発送で「Amazon仕入れ不可」記録46件(11/16)・うち5/5は実際は期限内に発送済み</td><td>記録なし</td><td>方針未決。板 sopcancelwait=D「分からない→父に聞く」(H62)</td><td>父の返事待ちの間、取消の実例と待ち日数を週1で数えて資料に出す(読み取りのみ)</td><td>低〜中: 通知は自動化可・買い手への連絡は外向き</td><td>sop_draft 付録B-4・追記2回目(中)</td></tr>
+<tr><td>M05</td><td>仕入れ用Amazon(父のアカウント)にサインインした状態を保つ</td><td>父／本人</td><td>頻度の記録なし</td><td>未着手</td><td>認証の線: パスワードはClaudeが入力しない。H25: パスワードが効くまでアカウント確定せず、土日に父と話す(H62)</td><td>父のChromeのサインイン切れを検知して板に出す(読み取りのみ)</td><td>高: 認証</td><td>rules R137・B001・H25・H62(高)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: 注文（M06〜M08・3個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M06</td><td>注文を取り込み売上台帳にする</td><td>すでに自動</td><td>毎朝04:05(ebay-order-sync)。注文 1日16.0件(直近7日)</td><td>自動化済み</td><td>過去に11/9・11/10・11/12は台帳が更新されなかった(対策OS2は適用の道具を登録済み。本人の端末で適用された記録は未確認)</td><td>新規なし(毎日の点検は既設)</td><td>低</td><td>handover_inventory(実行・114ジョブ)・now_state.json(高)</td></tr>
+<tr><td>M07</td><td>発送期限を毎日確認する</td><td>一部自動（一覧は自動・見る人は父と推定）</td><td>08:30・10:00・12:00に更新。期限の山は12/7・12/11に各45件(12/1実測)・12/7期限の未発送38件(持ち越し台帳 SHIPLAG3の記載・数えた時刻は不明)</td><td>途中</td><td>見る人が不確か: 父が読んでいる証拠が無い(SOP B-5)。返答〆(CXLDL1)は適用待ち(早くて12/5)</td><td>CXLDL1・SHIPLOAD1(出荷の山1行)を順番表の前へ(両方とも読み取りのみの道具)</td><td>低</td><td>ebay-ship-monitor・sop_draft・backlog(中〜高)</td></tr>
+<tr><td>M08</td><td>注文メモ(My note)に買った店・値段・✔を書く</td><td>一部自動（★購入済み・国名・Amazon価格はClaudeが書く／店名と実額は父）</td><td>12/2に注文メモ66件を書き読み戻し一致66/66。父が国を書き済みの注文は228件中66件(11/25)</td><td>途中</td><td>eBay APIではメモを読めず、ログイン済みChromeで画面から取る。Tradingの枠。店名と実額は買った人しか分からない</td><td>PAIDSITE1(価格表の払い済みチェックに「どのサイトで買ったか」も記録)で店名の手書きを減らす</td><td>中</td><td>rules A019・board found 12/2・effects E2313(中〜高)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: 発送（最も手つかず）（M09〜M15・7個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M09</td><td>荷物を梱包する(箱・緩衝材・封)</td><td>父</td><td>1件約10分と本人が見積り(12/2・実測でない)。発送実績は1日 中央3・p90 8・最大11(7/4〜11/15)</td><td>未着手(手順書の下書きv0のみ)</td><td>記録なし: 箱の種類・資材の重さ・かかる時間(付録B-1)</td><td>手順書の「❓」を埋める質問を、本人が土日に父へ聞く形に整える</td><td>高: 物理作業。自動化でなく人に渡す(外注・雇用)領域</td><td>sop_draft 梱包発送SOP・now_state.json(低)</td></tr>
+<tr><td>M10</td><td>荷物の重さを量って入れる</td><td>父（全件を手で入れる・R121）</td><td>発送ごと</td><td>未着手</td><td>技術: 自動出品のSKUに重さが付かない(手書き出品の名残)。重さを引けたのは非米国49件中15件</td><td>売れたことのあるASINの重量回収を先に回す(ACCT6B・PKGMISS2)</td><td>中</td><td>rules R121・sop_draft付録B-1訂正・shipreg1 memory(高)</td></tr>
+<tr><td>M11</td><td>【米国宛】関税の事前登録(Zonos Prepay)</td><td>父（普段はアプリで1荷物ずつ・本人の回答11/17）</td><td>米国宛が未発送の約58%(11/15朝 126件中73)。1荷物約1分と本人が見積り</td><td>途中（CSV生成器は完成・自己試験191。ただし運用は「普段はPrepay」で、CSVを作った記録は11/8が最後）</td><td>優先度: 本人が11/1に「1日100件で再開」と決定。Item Nameの定義は未決。申告価格を仕入れ値にしてよいかは税理士に確認が必要(DECLV1)</td><td>DECLV1を父に聞く1問にし、CSVを実際に使っているかも同時に聞く</td><td>中〜高: 虚偽申告の恐れ(R141)・支払い・規約</td><td>sop_draft 2-5・rules R114・R124・ALWAYS_RULES #35〜41(中)</td></tr>
+<tr><td>M12</td><td>【米国以外】国際郵便マイページで発送登録し送り状を印刷</td><td>父（父のWindowsパソコン・B093）</td><td>非米国は約42%(53件: 英13・豪9・仏9・伊6・加6・メキシコ4…・11/15)</td><td>途中（入力シート試作・手順書v0.11・画面を動かす自動化は設計だけ）</td><td>ログイン・「送り状を登録」・支払いは人。国別の入れ方が複雑(仏9件は父に確認中 FRQ1・チェコはIOSS付きが日本郵便で送れない)</td><td>SHIPREG2: 入力シート(読み取りのみ)を毎朝自動で作り父に渡す</td><td>高: 日本郵便の画面・国別規則・認証</td><td>japan-post-airpacket skill・shipreg_sheet.py・FRQ1・EUSHIP1130(高)</td></tr>
+<tr><td>M13</td><td>ラベルを箱に貼り、郵便局の窓口へ持ち込む</td><td>父</td><td>1日平均4.2件(11/9〜11/14・発送実績)</td><td>未着手(物理。集荷は「発送が増えたら」)</td><td>記録なし: 行く時刻・回数・期限の日に何時までに出すか</td><td>窓口時刻と遅れの関係(SHIPLAG8)を、父の返答で確定</td><td>高: 物理</td><td>sop_draft 2-6・SHIPLAG8(中)</td></tr>
+<tr><td>M14</td><td>追跡番号をeBayに入れる</td><td>父（手作業と読める・本人は確認していない）</td><td>発送ごと</td><td>未着手(eBayに書くコード0本)</td><td>技術と権限: 今のトークンは読み取り専用。書くには別の再同意(sell.fulfillment)が必要。段階2の最後に置いてある(11/23)。外向き</td><td>先に「入れる内容を作るだけ」の下見を作る(書かない)。父に「どの画面でいつ入れるか」を1問</td><td>中: APIはある(createShippingFulfillment)。ただし荷物を出す前に登録すると虚偽登録になるので、引受との突き合わせが前提(私の見方・記録なし)</td><td>tool/README_tracking.md・sop_draft 2-7・SHIPLAG5/8(中)</td></tr>
+<tr><td>M15</td><td>同じ買い手の複数注文を1箱にまとめるか判断する</td><td>父</td><td>記録なし(実例: カナダの1人が9点・9/24〜25)</td><td>記録なし</td><td>記録なし</td><td>同じ買い手の未発送を毎朝件数だけ出す(個人情報は伏せる)</td><td>低〜中</td><td>sop_draft 2-4・2-8(低)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: 買い手対応（M16〜M18・3個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M16</td><td>買い手の質問に返信する</td><td>父（自分で対応・11/27本人）。お礼はClaudeが自動(15分ごと)</td><td>返信件数の記録なし。返事の案(下書き)38件が父のOK/NG待ち</td><td>途中</td><td>人の承認: 本人方針(11/17)「お礼以外は一切送らない」。チャットbotは1/10着手予定</td><td>CHATBOT1: 過去のやりとり(5/21以降 受信1,195・送信466)を質問の型ごとに整理(読み取りのみ・個人情報は出さない)</td><td>中: 下書きまでは可・送信は外向き</td><td>rules R142・R146・thread buyermsg・unanswered(高)</td></tr>
+<tr><td>M17</td><td>返品・キャンセル・未着(INR)の申し立てに対応する</td><td>父（期限の判断が本人に回る例: INR1203 2件・12/4夕方まで）</td><td>キャンセル34件/891件=3.8%(全て買い手起点・11/17)。未着の申し立て現在2件</td><td>途中（検知まで）</td><td>外向き・不可逆(返金・キャンセル・返事は人・R147)</td><td>CXLDL1(返答〆を毎朝の報告へ)の適用を前倒し(試験39項目・変異12/12)</td><td>高</td><td>thread claims1121・H(INR1203)・backlog CXLDL1(高)</td></tr>
+<tr><td>M18</td><td>VeROや規約違反のメールを確認する</td><td>一部自動（GASが30分毎に収集・読み取り専用／取り下げは父GO）</td><td>頻度の記録なし。H18: 11/4に刃物の規定で1件削除→商品番号の確認が未対応</td><td>途中</td><td>取り下げは不可逆・本人線引き。H18は父のGmailを開く手作業が11/4から開いたまま</td><td>共有シート(収集分)に11/4のメールが残っているかを調べる(読み取りのみ・未確認)</td><td>低〜中</td><td>memory「父eBayのGmail監視(VeRO)」の記憶(ファイル名に父のアカウント名を含むため伏せる)・H18(中)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: 出品・在庫・価格（M19〜M23・5個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M19</td><td>新規出品する</td><td>すでに自動（ebay-auto 毎日10:30）。父の手書き出品(Seller Hub)も別にある</td><td>約145口/日(11/12測定)。手書き分は 7/13以降の2口目44口中35口(頻度の記録なし)</td><td>自動化済み</td><td>本人の線: JANなし・液体・キーホルダー等は出さない。見送り台帳が1日+1,120件(原因未特定)</td><td>手書き出品の頻度を父に1問(M19の母数が不明)</td><td>低(運用中)</td><td>handover_inventory・ebay-listing agent・DUPT1 memory(中)</td></tr>
+<tr><td>M20</td><td>出品の補修(題名・説明・写真・Brand・JAN)</td><td>Claudeが道具で実行／本番適用は本人の端末(PQ1)で1日少数</td><td>数百〜数千口単位(例: 写真が別商品546口・Brand 393口・説明誤り58口)</td><td>途中</td><td>技術と枠: 33%セール中の口は12/30まで説明を書けない(25019)・Trading 5,000回/日(17時回復)・写真の門(photogate1)の答え待ち</td><td>12/1の本人回答「戻せる直しは聞かず実行」に沿い、窓ごとに「1口→読み戻し→残り」</td><td>中</td><td>progress_glance threads・rules・board hands(高)</td></tr>
+<tr><td>M21</td><td>品切れ・予約品の数量0／取り下げ</td><td>一部自動（候補表は自動・実行はClaude・取り下げは父GO）</td><td>11/21に494口を数量0</td><td>途中</td><td>PREZERO1(毎日自動化案・12/2)の答え待ち。母数の穴: OneDriveの写しは25,000件で打ち切り(全出品58,563)</td><td>候補選びだけを自動(auto_zero_select.py・試験済)で1日1回載せる案の答えを読む</td><td>中</td><td>oos-weekly・zero-candidates・memory PREZERO1(中)</td></tr>
+<tr><td>M22</td><td>価格を見張り赤字を見直す</td><td>すでに自動（ebay-price-monitor 毎日01:00）</td><td>直近の点検5,156件。公開中の7日以内確認は68.8%(米国ドル建て62.4%)</td><td>自動化済み</td><td>弱点: 判定は「要注意・不合格」・仕入れ元なし記録11,607口。値上げは本人確認(R082)</td><td>PRICEGAP2・PAR3C(12/30以降に再測)</td><td>低</td><td>now_state.json・rules R082(高)</td></tr>
+<tr><td>M23</td><td>セール・広告を設定する</td><td>セール=自動対象(6/27から33%を常時)／広告=記録なし</td><td>広告は「全部2%」(R093)だが、新規出品へ付与する仕組みは記録なし</td><td>記録なし</td><td>広告の付与方法が記録なし。英国の広告ページは規約同意が本人(H47)</td><td>広告率が2%でない公開中の口を数える(読み取り・ads_baseline 11/7の再測)</td><td>中</td><td>memory project_ebay_permanent_sale_event・rules R093・H47(中)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: 経理（M24〜M26・3個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M24</td><td>売上・利益の台帳と月次損益をつける</td><td>すでに自動（order-sync 04:05・sold-margin-check 04:35・日曜09:40 月別損益）</td><td>毎日・毎週</td><td>自動化済み（数字の精度は途中）</td><td>送料が一律$18で大きい物の赤字が小さく出る(BIGBOOK1)・原価に逆算が混じる・同じ取引の二重計上(ACCT5Gは12/3朝に本番予定)</td><td>BIGBOOK1・ACCT8B(注文メモの実額で原価不明を埋める)</td><td>中</td><td>backlog・thread acct5g(中)</td></tr>
+<tr><td>M25</td><td>仕入れの実額と証拠を集め、弥生に取り込む</td><td>一部自動（仕訳CSVはClaude・弥生への取り込みは父）</td><td>月次</td><td>途中</td><td>記録なし: 1〜7月の仕入れ証拠(注文履歴・カード明細・領収書)の所在(COSTEVID1)。Claudeは弥生につながらない(R161)</td><td>ACCT1(注文メモ→Zonos→送料→為替の順で取り込み案を下書き)</td><td>中</td><td>rules R161・backlog ACCT1・H COSTEVID1(中)</td></tr>
+<tr><td>M26</td><td>税理士・税務署への連絡と申告</td><td>父／税理士（Claudeは申告しない・R158）</td><td>確定申告(令和8年分)期限2027-03-15。課税事業者選択届は12月中の方向(R160・未確認)</td><td>未着手</td><td>外向き・資格の線。父に課税か免税か等を聞く(TAX5Q)</td><td>TAX5Qの質問票と届出の下書きを整える</td><td>高: 資格・法令</td><td>rules R158・R160・thread taxprep(中)</td></tr>
+</table></div>
+</details>
+<details class="ev"><summary>(a) 棚卸し表: アカウント・基盤（M27〜M28・2個）</summary>
+<div class="tw"><table style="min-width:1170px">
+<tr><th>ID</th><th>①作業</th><th>②誰が</th><th>③頻度・件数</th><th>④状態</th><th>⑤止まっている理由</th><th>⑥次の1手</th><th>⑦難しさ</th><th>⑧出所・確信</th></tr>
+<tr><td>M27</td><td>eBay連携トークンの許可し直し</td><td>本人／父（同意画面・URL貼り付け）</td><td>期限ごと</td><td>未着手</td><td>認証・同意は人。案内した窓11/29(日)は過ぎたまま板に残っている(TOKEN1)</td><td>次の朝の窓で下見し、結果を板へ</td><td>高: 認証</td><td>board TOKEN1・H42(高)</td></tr>
+<tr><td>M28</td><td>Claude・Macを動かし続ける(ログイン更新・電源・Wi-Fi)</td><td>本人</td><td>ログイン更新は12/5夜までに(loginrenew)。電源・Wi-Fiは随時</td><td>途中（見張りは自動・差し直しは人）</td><td>認証・物理: 電源が外れるとeBayの定時ジョブとMT5が止まる(PWR1・ACFLAKY1・wifiplace)</td><td>LINEALERT1(緊急通知)・LERRWATCH1(ジョブのエラー見張り)を本人の端末で登録</td><td>高: 認証・物理</td><td>board hands・handover_inventory(高)</td></tr>
+</table></div>
+<p>状態の集計: 自動化済み4(M06・M19・M22・M24)／途中13(M01・M02・M07・M08・M11・M12・M16・M17・M18・M20・M21・M25・M28)／未着手8(M03・M05・M09・M10・M13・M14・M26・M27)／記録なし3(M04・M15・M23)。合計28。</p>
+</details>
+<p>状態の集計: 自動化済み4(M06・M19・M22・M24)／途中13(M01・M02・M07・M08・M11・M12・M16・M17・M18・M20・M21・M25・M28)／未着手8(M03・M05・M09・M10・M13・M14・M26・M27)／記録なし3(M04・M15・M23)。合計28。</p>
+<details class="ev"><summary>(b) 止まる理由の内訳（板の開いている手64件）</summary>
+<p>板の手は203件＝完了139＋開いている64（today_board.json の hands で数えた）。</p>
+<p><b>1. 板の札で数えた（板そのままの数字）</b></p>
+<div class="tw"><table>
+<tr><th>札</th><th>件数</th></tr>
+<tr><td>判断必要(need)</td><td>24</td></tr>
+<tr><td>実行してよい(none)</td><td>20</td></tr>
+<tr><td>束ね済み(skip)</td><td>10</td></tr>
+<tr><td>まだ実行しない(wait)</td><td>8</td></tr>
+<tr><td>未記入</td><td>2</td></tr>
+<tr><td>合計</td><td>64</td></tr>
+</table></div>
+<p><b>2. 止まる理由で数えた（私が各手の本文を読んで1つに分けた・確信 中）</b></p>
+<div class="tw"><table>
+<tr><th>理由</th><th>件数</th><th>該当ID</th></tr>
+<tr><td>父に聞く・父の手や父のアカウントが要る</td><td>10</td><td>H18 H25 H62 FATHERQ2 TAX5Q COSTEVID1 EUSHIP1130 FRQ1 DECLV1 MIRRORSHIP1</td></tr>
+<tr><td>束ね済み・他の適用待ち（個別に打たなくてよい）</td><td>11</td><td>H38 H42 H46 H55 H56 H60 H63 H67 H71 CXLDL1APPLY HSJAN3P</td></tr>
+<tr><td>認証・同意画面・物理作業(電源・Wi-Fi・ドライブ)</td><td>9</td><td>EXOFF1 PWR1 LINEALERT1 loginrenew TOKEN1 autologin wifiplace ACFLAKY1 WIFITEST1</td></tr>
+<tr><td>時間待ち(出品ジョブ停止の窓・12/30のセール終了・土日の朝)</td><td>8</td><td>H83 H87 ODP1 T530A HSJANISBN DESCFIX131 DESCFIX16 H_MHTRIAL1</td></tr>
+<tr><td>本人の目視確認・判断</td><td>8</td><td>SRC1 SRC2 H43 H68 DESCFIX15 PREORD1202C PREORD1202D AMZORD1202</td></tr>
+<tr><td>外向き・不可逆の線(eBay書込・買い手連絡・公開・削除・共有・規約同意)</td><td>8</td><td>H47 H49 H76 PUBPT3 KBREV1 PHOTOLNPUB PREORD1202H INR1203</td></tr>
+<tr><td>別の質問への本人の答え待ち</td><td>3</td><td>HSJAN94 BRAND94 ENTUNESC1</td></tr>
+<tr><td>父eBayと無関係(本人の個人用)</td><td>3</td><td>LD23 IPHONE1 APPICON1</td></tr>
+<tr><td>道具が拒否・自動判定に止められた(技術)</td><td>2</td><td>H53 PRODRX1</td></tr>
+<tr><td>本人の端末で打つだけ(戻せる・低優先)</td><td>2</td><td>REFMARK1 LERRWATCH1</td></tr>
+<tr><td>合計</td><td>64</td><td>（64件すべてを重複なく割り当てたことを機械で確認）</td></tr>
+</table></div>
+<p>読み取り:</p>
+<ul>
+<li>「技術的に未解決」で止まっているのは2件だけ。残りは人の線引き・父への確認・時間待ち。</li>
+<li>11件(17%)は「束ね済み・重複」で、実際には人の作業が要らない（板の見かけを膨らませている）。</li>
+<li>手の約半数は出品の補修・改修の承認・適用待ち、父の発送・仕入れ・注文・経理に直結するのは約19件（私の分類: 出品・改修系24／父の日々の作業系19／Mac・認証・物理・公開系18／個人用3）。</li>
+</ul>
+<p><b>3. 古い手（手に日付欄が無いため、題名・本文の日付とID番号からの推定）</b></p>
+<ul>
+<li>推定11/16以前に作られた手: 24件(37.5%)。内訳は番号つき(H*・SRC*)22件（番号はおおむね作成順＝11/13までと推定）＋APPICON1(本文11/15)＋PWR1(本文11/15)。</li>
+<li>そのうち本文に11/10以前の日付が出るもの: 11件（H18=11/4・H25=11/9・H42=11/9〜・H47=11/8・H53=11/9・H60=11/2・H62=11/4〜9・H68=11/8・H71=11/9・H76=11/10・H87=11/7）。最古は H18(11/4・29日前)、SRC1は11/13(20日前)。</li>
+<li>「いつ」の欄の日付が過ぎたまま残っている手: 9件（H53・H56・H60・H63・H67・TOKEN1=11/29・EUSHIP1130=11/30・ACFLAKY1=12/1・PREORD1202C=12/2期限）。</li>
+<li>推定の限界: 本文の日付は「その手に関わる出来事の日」で、作成日とは限らない。</li>
+</ul>
+</details>
+<details class="ev"><summary>(d) 記録なしで父に聞かないと分からないこと（父に聞く10問）</summary>
+<ol>
+<li>発送の1件に、梱包から追跡番号の入力まで合計で何分かかりますか？</li>
+<li>1日に最大で何件まで発送できますか？</li>
+<li>追跡番号は、荷物を出した直後に入れますか？ それとも夜にまとめて入れますか？ どの画面ですか？</li>
+<li>米国宛ての関税の登録は、アプリで1件ずつですか？ CSVでまとめて取り込んだことはありますか？</li>
+<li>荷物の重さは全部はかりで量っていますか？ 箱は何種類で、緩衝材は何グラムですか？</li>
+<li>郵便局の窓口へは週に何回・何時ごろ行きますか？</li>
+<li>仕入れは、だれが・どの店で・週に何回買いますか？ 買えなかった注文はどうしていますか？</li>
+<li>注文メモに店名と値段を書くのは、買った時ですか？ 発送の時ですか？</li>
+<li>今も自分でSeller Hubから出品していますか？ 月に何件ぐらいですか？</li>
+<li>広告費2%は、新しく出した商品にも付いていますか？ だれが付けていますか？</li>
+</ol>
+</details>
+<details class="ev"><summary>食い違い・疑わしい点（隠さず書く）</summary>
+<ol>
+<li>板と「進捗ひとめ」の食い違い: progress_glance.json の hands_short は73件で、現在開いている64件のうち27件しか含まず、37件に説明が無い。73件のうち46件はもう開いていない手。「進捗ひとめ」の手の一覧は古い。</li>
+<li>取り組みの数: progress_glance.json の threads は61、today_board.json の progress は72件(ID欄が無く突き合わせ不能)。依頼文の61は前者。</li>
+<li>重心の偏り（2経路で確認）: 効果台帳(727ID)では出品補修41%・発送9%・仕入れ7%。持ち越し台帳(896件)では出品補修35%・発送11%・仕入れ7%。向きは一致。ただしキーワードで数えており重なる。</li>
+<li>父の処理能力の記録が食い違う: 外注の目印は「1日30件(根拠未確認)」／古い記録(2026-08)に「1日30・8月平均50件が真の上限」／台帳の発送実績は中央3・p90 8・最大11(7/4〜11/15)／直近の注文は1日16件。注文が増えると発送が追いつかない恐れがあるが、実績の期間が古い。CAP12が父に聞く予定。</li>
+<li>ルールの仕組み化率が不明: rules_book の有効279件のうち「プログラムで自動的に守っている」は34件(12%)、手作業83件、まだ仕組みに入っていない4件、未確認158件(57%)。「守られているか」自体が分かっていない規則が過半数。</li>
+<li>追跡番号の記録は11/23時点(トークンが読み取り専用)で止まっている。以後の進展は効果台帳・持ち越し台帳に見当たらない。</li>
+<li>「手を動かす時間」の記録はほぼ無い。梱包10分・Prepay1分は本人の見積りで、実測ではない。表の「手数の削減」は件数ベースの相対比較で、分や時間では示せない。</li>
+<li>見ていないもの: 父のWindowsパソコン側・Seller Hub・日本郵便・Zonosの画面は読めない。父がどの順で動くかは SOP の下書きとコードの説明文からの推定(SOP自身が付録Bで「父に聞く」としている)。読んだ範囲は MEMORY.md と一部のハブ・ALWAYS_RULES_details の関税の節・skills・rules_book・板・進捗ひとめ・効果台帳・持ち越し台帳・SOP下書き・launchd棚卸し(実行して114ジョブを確認)。全記憶1,325本を読んだわけではない。</li>
+</ol>
+</details>
+<h2>本人の方針（今後こうしたい）</h2>
+<p class="note">この項目に直接ひもづく本人の発言の原文は、元の文書（plan_1203.md）に引用されていません。この資料全体のきっかけは、本人（2026-12-03 13:3x）の依頼『何千万・何億まで早く行く道筋と期間』『父の手作業を全部自動化』です（元の文書の記述。依頼の全文は未確認）。</p>
+
+<h2>再開するとき（次にやること）</h2>
+<ol>
+<li>最初に自動化する3つ（仮説）を進める: ①発送の入力一式を毎朝用意する ②購入案→カート→読み戻しの定例を磨く ③追跡番号のeBay登録（権限の再同意と、荷物を出した確認が先）（P6）。</li>
+<li>父に聞く10問（(d)）を板へ出す（P8 の6番）。</li>
+</ol>
+
+<p style="margin-top:28px"><a class="back" href="index.html">‹ 一覧にもどる</a></p>
+</main>
+</div>
+<script>
+(function(){
+  var me=1796274444, label="12/03 14:07", bar=null;
+  function el(t,css,text){var e=document.createElement(t);e.style.cssText=css;if(text)e.textContent=text;return e;}
+  function show(l){
+    var msg='この画面は古い版です。新しい版（'+l+' 作成）があります。';
+    if(bar){bar.firstChild.textContent=msg;return;}
+    bar=el('div','position:fixed;left:0;right:0;top:0;z-index:9999;background:#9a3412;color:#fff;padding:10px 16px;font-size:15px;text-align:center');
+    bar.id='dd-stale';
+    bar.appendChild(el('span','margin-right:12px',msg));
+    var b=el('button','font-size:15px;padding:4px 14px;border:0;border-radius:6px;background:#fff;color:#9a3412;cursor:pointer','再読み込み');
+    b.type='button';b.addEventListener('click',function(){location.reload();});
+    bar.appendChild(b);document.body.appendChild(bar);
+  }
+  function check(){
+    var s=document.createElement('script');
+    function drop(){if(s.parentNode)s.parentNode.removeChild(s);}
+    s.onload=function(){var v=window.__ddLatest;if(v){if(v.t>me)show(v.label);}drop();};
+    s.onerror=drop;
+    s.src='ver.js?t='+Date.now();
+    document.body.appendChild(s);
+  }
+  var m=document.querySelector('main');
+  if(m){var tag=el('p','font-size:13px;opacity:.75;margin:0 0 6px','この画面の版: '+label+' 作成');tag.id='dd-built';m.insertBefore(tag,m.firstChild);}
+  check();
+  setInterval(check,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  window.addEventListener('focus',check);
+})();
+</script>
+<script>(function(){var main=document.querySelector('main');if(!main||!main.querySelectorAll){return;}var seq=0;var detail=!!main.querySelector('a.back');function lv(n){return(n&&n.nodeType===1&&/^H[23]$/.test(n.tagName))?+n.tagName.charAt(1):0;}function isBack(n){return n.nodeType===1&&n.tagName==='P'&&!!n.querySelector('a.back');}function setOpen(h,open){var b=document.getElementById(h.getAttribute('aria-controls'));if(!b){return;}if(open){b.removeAttribute('hidden');}else{b.setAttribute('hidden','');}h.setAttribute('aria-expanded',open?'true':'false');}function make(h,L){var n=h.nextSibling,has=false;while(n){var l=lv(n);if((l&&l<=L)||isBack(n)){break;}if(n.nodeType===1){has=true;}n=n.nextSibling;}if(!has){return;}var body=document.createElement('div');body.className='sec-body';body.id='sec-'+(++seq);n=h.nextSibling;while(n){var l2=lv(n);if((l2&&l2<=L)||isBack(n)){break;}var nx=n.nextSibling;body.appendChild(n);n=nx;}h.parentNode.insertBefore(body,h.nextSibling);h.className+=(h.className?' ':'')+'sec-h';h.setAttribute('tabindex','0');h.setAttribute('aria-controls',body.id);h.setAttribute('aria-expanded','true');h.setAttribute('title','クリックで表示／非表示');function tog(){setOpen(h,h.getAttribute('aria-expanded')!=='true');}h.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a')){return;}tog();});h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();tog();}});if(detail&&!h.querySelector('.qstat')&&!h.hasAttribute('data-open')&&h.textContent.indexOf('決めてほしいこと')!==0){setOpen(h,false);}}[2,3].forEach(function(L){[].slice.call(main.querySelectorAll('h'+L)).forEach(function(h){make(h,L);});});function reveal(el){var p=el;while(p&&p!==main){if(p.tagName==='DETAILS'&&!p.open){p.open=true;}if(p.classList&&p.classList.contains('sec-body')&&p.hasAttribute('hidden')){var h=document.querySelector('[aria-controls="'+p.id+'"]');if(h){setOpen(h,true);}}p=p.parentNode;}}function fromHash(){var id=location.hash.slice(1);if(!id){return;}var el=null;try{el=document.getElementById(decodeURIComponent(id));}catch(e){}if(el){reveal(el);if(el.scrollIntoView){el.scrollIntoView();}}}window.addEventListener('hashchange',fromHash);fromHash();})();</script>
+<script>(function(){function fb(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);return ok;}document.addEventListener('click',function(ev){var b=ev.target;if(!b||!b.className||String(b.className).indexOf('cmdcopy')<0)return;var c=b.parentNode&&b.parentNode.querySelector('code.cmd');if(!c)return;var t=c.textContent;function done(ok){b.textContent=ok?'コピーしました':'選択して ⌘C';setTimeout(function(){b.textContent='コピー';},2000);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(fb(t));});}else{done(fb(t));}});var PF='cmdtick:';function ck(i){var c=i.parentNode&&i.parentNode.parentNode&&i.parentNode.parentNode.querySelector('code.cmd');if(!c)return null;var s=c.textContent,h=5381;for(var n=0;n<s.length;n++){h=((h<<5)+h+s.charCodeAt(n))|0;}return PF+(h>>>0).toString(36)+':'+s.length;}function mk(i){var p=i.parentNode&&i.parentNode.parentNode;if(p&&p.classList){if(i.checked)p.classList.add('ticked');else p.classList.remove('ticked');}}function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}function ls(k,on){try{if(on)localStorage.setItem(k,'1');else localStorage.removeItem(k);}catch(e){}}function ini(){var a=document.querySelectorAll('input.cmdtick');for(var n=0;n<a.length;n++){var k=ck(a[n]);if(k&&lg(k)==='1')a[n].checked=true;mk(a[n]);}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();document.addEventListener('change',function(ev){var i=ev.target;if(!i||!i.className||String(i.className).indexOf('cmdtick')<0)return;var k=ck(i);if(k){ls(k,i.checked);var a=document.querySelectorAll('input.cmdtick');for(var n=0;n<a.length;n++){if(a[n]!==i&&ck(a[n])===k){a[n].checked=i.checked;mk(a[n]);}}}mk(i);});})();</script>
+</body>
+</html>
