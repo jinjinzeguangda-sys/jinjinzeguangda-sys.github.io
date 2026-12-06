@@ -65,7 +65,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <div class="head">
   <p><span class="k">決めたこと:</span> <b>毎日の時刻表: 寝る前に充電をつなげば朝までに自動で進むもの／このセッションの時刻つき確認／動かないもの</b></p>
   <p><span class="k">判定:</span> <span class="j">✅ 測定して作成（作り直すたびに測り直す）</span></p>
-  <p><span class="k">実際:</span> 予約ジョブ 116本を実物から読み取り（読めなかった 0本）。夜〜朝（22:00〜翌11:30）に走る予約は 109件で、電源が要ると確認済みは ebay-auto・ebay-price-monitor・logo-swap-nightly。動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 6本。</p>
+  <p><span class="k">実際:</span> 予約ジョブ 116本を実物から読み取り（読めなかった 0本）。夜〜朝（22:00〜翌11:30）に走る予約は 109件で、電源が要ると確認済みは ebay-auto・ebay-price-monitor・logo-swap-nightly。動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 4本。</p>
   <p class="actline"><span class="k">あなたがやること:</span> <b>なし（読み物です。読まなくても大丈夫）</b></p>
 </div>
 
@@ -80,8 +80,8 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <li>『このセッションの時刻つき確認』の欄だけは手書きの記録です（セッションの予約は外から読めないため）: <code>…/session_reservations.json</code>。予約を作った・消したときに書き換えます。</li>
 <li>説明が空のジョブや『電源が要るか』が未確認のジョブは、plist に『目的:』のコメントを書くか、<code>timetable_probe.py</code> の NOTE に根拠つきで足します。足す前に、そのジョブの実物（スクリプト・ログ）を読んでください。</li>
 </ol>
-<p>launchdの予約ジョブ 116本を実物から読み取り（読めなかった 0本）。夜〜朝（22:00〜翌11:30）に走る時刻は 109件、うち『電源が要る』と確認済みは ebay-auto・ebay-price-monitor・logo-swap-nightly。説明を持たないジョブ 41本、launchdに載っていない 3本、最後の終了コードが0以外 6本。今夜以降の予約（このセッション）0件。測った時の電源は電池（94%）。</p>
-<p class="note">この表は<b>手で書いていません</b>。測った時刻は 12/05 23:30（ACか電池か: 電池・電池 94%）。予約ジョブの時刻は plist から、載っているか・終了コードは launchctl から読み取りました。資料を作り直すたびに測り直します（毎日の更新は10:00に1回。その日の分が既にあれば何もしません。失敗した日だけ14:20に再試行）。</p>
+<p>launchdの予約ジョブ 116本を実物から読み取り（読めなかった 0本）。夜〜朝（22:00〜翌11:30）に走る時刻は 109件、うち『電源が要る』と確認済みは ebay-auto・ebay-price-monitor・logo-swap-nightly。説明を持たないジョブ 41本、launchdに載っていない 3本、最後の終了コードが0以外 4本。今夜以降の予約（このセッション）0件。測った時の電源はAC（33%）。</p>
+<p class="note">この表は<b>手で書いていません</b>。測った時刻は 12/06 16:17（ACか電池か: AC・電池 33%）。予約ジョブの時刻は plist から、載っているか・終了コードは launchctl から読み取りました。資料を作り直すたびに測り直します（毎日の更新は10:00に1回。その日の分が既にあれば何もしません。失敗した日だけ14:20に再試行）。</p>
 <h2>寝る前に充電をつなげば、朝までに自動で進むもの（22:00〜翌11:30）</h2>
 <div class="tw"><table><tr><th>時刻</th><th>ジョブ</th><th>何をするか</th><th>電源が要るか</th><th>あなたの手</th></tr>
 <tr><td class="n">22:00</td><td>ebay-line-report</td><td>（説明が未記載。スクリプト: daily_line_report.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
@@ -94,7 +94,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td class="n">23:30</td><td>battery-night-watch</td><td>夜にバッテリー駆動のままだと Mac が落ちて夜間バッチ〜翌朝の出品が全滅するので、落ちる前に通知する</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">23:30</td><td>ebay-line-report</td><td>（説明が未記載。スクリプト: daily_line_report.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">23:30</td><td>full-copy</td><td>（説明が未記載。スクリプト: full_copy.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
-<tr><td class="n">23:40</td><td>logo-swap-nightly</td><td>説明文のロゴ差し替え（夜の運転役。電池駆動の間は何もしない）</td><td><b>要</b></td><td>不要（自動）</td></tr>
+<tr><td class="n">23:40</td><td>logo-swap-nightly</td><td>説明文のロゴ差し替え（夜の運転役。（この一文は公開版では略）</td><td><b>要</b></td><td>不要（自動）</td></tr>
 <tr><td class="n">00:05</td><td>ebay-bulk-source</td><td>（説明が未記載。スクリプト: run_night_image_scrape.sh）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">00:20</td><td>ebay-bandai-crawl</td><td>（説明が未記載。スクリプト: run_night_bandai.sh）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">00:30</td><td>full-copy</td><td>（説明が未記載。スクリプト: full_copy.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
@@ -196,7 +196,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 </table></div>
 <p class="note">『電源が要る』は、根拠のあるもの（価格監視・自動出品・説明文のロゴ差し替え）だけ<b>要</b>と書いています。ほかは確かめていないので<b>未確認</b>です（Macが起動していないと動かない点は全ジョブ共通）。電源が切れていた間の分は、次の起動の直後にまとめて走ることがあります（ただし無条件ではありません。11/6は21:54の起動後に、止まっていた別のジョブが走り直した、という別セッションからの報告がありました＝私は未確認）。</p>
 <h2>このセッション（Claude Code）の時刻つき確認</h2>
-<p class="note">この表だけは<b>手で書く記録</b>です（セッションの予約は外から読めないため）。最終更新 11/07 09:08。セッションを閉じる・Macの電源が切れると消えます。</p>
+<p class="note">この表だけは<b>手で書く記録</b>です（セッションの予約は外から読めないため）。最終更新 11/07 09:08。（この一文は公開版では略）</p>
 <div class="tw"><table><tr><th>時刻</th><th>内容</th><th>必要なもの</th></tr>
 </table></div>
 <h2>この枠の外（動かないもの・あなたの手が要るもの）</h2>
@@ -208,8 +208,6 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>最後の終了コード≠0</td><td>battery-night-watch</td><td>終了コード 2（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>claude-context-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>full-copy</td><td>終了コード 11（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>listing-health-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>mt5-security-watch</td><td>終了コード 2（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>pq-preview-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>いつも本人の手</td><td>出品の公開・取り下げ／本番の価格変更／送信／購入／git push／お金が動くこと</td><td>これまでの決まり（規則）。時刻表の対象外です</td></tr>
 </table></div>
@@ -277,9 +275,9 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>load-forensics</td><td>1分ごと</td><td>load が跳ねた「その瞬間」の犯人を記録する</td></tr>
 <tr><td>memo-to-check</td><td>20分ごと</td><td>（説明が未記載。スクリプト: memo_to_check.py）</td></tr>
 <tr><td>mt5-auto-trade</td><td>毎時 :01・:16・:31・:46</td><td>MT5自動売買ランナー(mt5_auto_trade.py)を15分足の確定直後(毎時1/16/31/46分)に1回実行する</td></tr>
-<tr><td>mt5-autostart</td><td>10分ごと / 起動時</td><td>平日の相場時間(JST 月曜06:00〜土曜07:30)に MT5 が起動していなければ起動する(Mac電源断/再起動後の長い停止対策)</td></tr>
+<tr><td>mt5-autostart</td><td>10分ごと / 起動時</td><td>（この一文は公開版では略）</td></tr>
 <tr><td>mt5-keepawake</td><td>起動時 / 常駐</td><td>平日の相場時間だけ、AC接続中のMacをスリープさせない(MT5ランナーの欠測対策)</td></tr>
-<tr><td>mt5-power-watch</td><td>1分ごと / 起動時</td><td>Macの電源状態を1分ごとに記録し、平日の相場時間に「電源が外れている／充電が進まない／残量20%以下」を通知する</td></tr>
+<tr><td>mt5-power-watch</td><td>1分ごと / 起動時</td><td>（この一文は公開版では略）</td></tr>
 <tr><td>mt5-quote-recorder</td><td>毎時 :00・:15・:30・:45</td><td>MT5のUSDJPYの実際の売値・買値を15分ごとに記録する（ペーパートレード用）</td></tr>
 <tr><td>mt5-security-watch</td><td>毎時 :11・:41</td><td>MT5へのサイバー攻撃の兆候(待受の変化・見知らぬEA/プロセス・許可設定の緩み・鍵の漏えい・口座の変化)を30分ごとに点検する</td></tr>
 <tr><td>mt5-shadow-lab</td><td>毎時 :07</td><td>前向き仮想売買ラボ(mt5_shadow_lab.py)を毎時7分に1回回す</td></tr>
