@@ -65,7 +65,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <div class="head">
   <p><span class="k">決めたこと:</span> <b>（この一文は公開版では略）</b></p>
   <p><span class="k">判定:</span> <span class="j">✅ 測定して作成（作り直すたびに測り直す）</span></p>
-  <p><span class="k">実際:</span> 予約ジョブ 117本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 4本。</p>
+  <p><span class="k">実際:</span> 予約ジョブ 117本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 3本。</p>
   <p class="actline"><span class="k">あなたがやること:</span> <b>なし（読み物です。読まなくても大丈夫）</b></p>
 </div>
 
@@ -80,7 +80,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <li>『このセッションの時刻つき確認』の欄だけは手書きの記録です（セッションの予約は外から読めないため）: <code>…/session_reservations.json</code>。予約を作った・消したときに書き換えます。</li>
 <li>（この一文は公開版では略）<code>timetable_probe.py</code> の NOTE に根拠つきで足します。足す前に、そのジョブの実物（スクリプト・ログ）を読んでください。</li>
 </ol>
-<p>launchdの予約ジョブ 117本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）説明を持たないジョブ 43本、launchdに載っていない 3本、最後の終了コードが0以外 4本。今夜以降の予約（このセッション）0件。（この一文は公開版では略）</p>
+<p>launchdの予約ジョブ 117本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）説明を持たないジョブ 42本、launchdに載っていない 3本、最後の終了コードが0以外 3本。今夜以降の予約（このセッション）0件。（この一文は公開版では略）</p>
 <p class="note">この表は<b>手で書いていません</b>。（この一文は公開版では略）予約ジョブの時刻は plist から、載っているか・終了コードは launchctl から読み取りました。資料を作り直すたびに測り直します（毎日の更新は10:00に1回。その日の分が既にあれば何もしません。失敗した日だけ14:20に再試行）。</p>
 <h2>（この一文は公開版では略）</h2>
 <div class="tw"><table><tr><th>時刻</th><th>ジョブ</th><th>何をするか</th><th>（この一文は公開版では略）</th><th>あなたの手</th></tr>
@@ -208,8 +208,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>launchdに載っていない</td><td>purge-old-profiles</td><td>plist はあるが読み込まれていない（時刻が来ても動かない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>claude-context-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>claude-death-watch</td><td>終了コード 3（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>full-copy</td><td>終了コード 11（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>kimetakoto-phone-publish</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
+<tr><td>最後の終了コード≠0</td><td>full-copy</td><td>終了コード 3（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>いつも本人の手</td><td>出品の公開・取り下げ／本番の価格変更／送信／購入／git push／お金が動くこと</td><td>これまでの決まり（規則）。時刻表の対象外です</td></tr>
 </table></div>
 <details><summary>日中・夕方の予約ジョブ（11:30〜22:00）</summary>
@@ -263,7 +262,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>boot-recovery</td><td>毎時 :05 / 起動時</td><td>（説明が未記載。スクリプト: boot_recovery.py）</td></tr>
 <tr><td>claude-context-watch</td><td>30分ごと</td><td>「いま開いている全セッションのコンテキスト使用率」を横断で見張る</td></tr>
 <tr><td>claude-death-watch</td><td>起動時 / 常駐</td><td>claude セッションが消えた瞬間を記録する（2026-10-01 設置）</td></tr>
-<tr><td>claude-task-runner</td><td>5分ごと</td><td>（説明が未記載。スクリプト: claude_task_runner.sh）</td></tr>
+<tr><td>claude-task-runner</td><td>5分ごと</td><td>LINEで送った作業依頼をMacのClaudeが実行し、結果をLINEへ返す</td></tr>
 <tr><td>cmux-remote</td><td>起動時 / 常駐</td><td>（説明が未記載。スクリプト: 不明）</td></tr>
 <tr><td>cpu-sampler</td><td>1分ごと / 起動時</td><td>「平常時に誰がCPUを食っていたか」の分母を無条件に採る</td></tr>
 <tr><td>disk-free-series</td><td>1分ごと / 起動時</td><td>（説明が未記載。スクリプト: disk_free_series.sh）</td></tr>
@@ -301,7 +300,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <details><summary>測定の内訳（技術メモ）</summary><ul>
 <li>plist 117本 → 読めた 117本・読めなかった 0本。読み取りは plutil（Pythonの plistlib は XML コメント内の <code>--</code> で落ちるため使いません）。</li>
 <li>launchctl list: 取得できた。</li>
-<li>説明の出所: plist の『目的:』30本／スクリプト冒頭の『目的:』37本／手書き補足 7本／なし 43本。</li>
+<li>説明の出所: plist の『目的:』30本／スクリプト冒頭の『目的:』38本／手書き補足 7本／なし 42本。</li>
 <li>（この一文は公開版では略）01:00〜05:00は30夜すべてAC／logo-swap-nightly=logo_nightly.sh のACガード（11/3）</li>
 </ul></details>
 
