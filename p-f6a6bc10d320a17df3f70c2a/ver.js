@@ -1,1 +1,1 @@
-window.__ddLatest={"t": 1797778917, "label": "12/21 00:01"};
+window.__ddLatest={"t": 1798074754, "label": "12/24 10:12"};
