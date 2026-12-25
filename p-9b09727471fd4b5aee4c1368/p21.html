@@ -65,7 +65,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <div class="head">
   <p><span class="k">決めたこと:</span> <b>（この一文は公開版では略）</b></p>
   <p><span class="k">判定:</span> <span class="j">✅ 測定して作成（作り直すたびに測り直す）</span></p>
-  <p><span class="k">実際:</span> 予約ジョブ 118本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 5本。</p>
+  <p><span class="k">実際:</span> 予約ジョブ 120本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）動かないもの: launchdに載っていない 3本・最後の終了コードが0以外 4本。</p>
   <p class="actline"><span class="k">あなたがやること:</span> <b>なし（読み物です。読まなくても大丈夫）</b></p>
 </div>
 
@@ -80,7 +80,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <li>『このセッションの時刻つき確認』の欄だけは手書きの記録です（セッションの予約は外から読めないため）: <code>…/session_reservations.json</code>。予約を作った・消したときに書き換えます。</li>
 <li>（この一文は公開版では略）<code>timetable_probe.py</code> の NOTE に根拠つきで足します。足す前に、そのジョブの実物（スクリプト・ログ）を読んでください。</li>
 </ol>
-<p>launchdの予約ジョブ 118本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）説明を持たないジョブ 43本、launchdに載っていない 3本、最後の終了コードが0以外 5本。今夜以降の予約（このセッション）0件。（この一文は公開版では略）</p>
+<p>launchdの予約ジョブ 120本を実物から読み取り（読めなかった 0本）。（この一文は公開版では略）説明を持たないジョブ 43本、launchdに載っていない 3本、最後の終了コードが0以外 4本。今夜以降の予約（このセッション）0件。（この一文は公開版では略）</p>
 <p class="note">この表は<b>手で書いていません</b>。（この一文は公開版では略）予約ジョブの時刻は plist から、載っているか・終了コードは launchctl から読み取りました。資料を作り直すたびに測り直します（毎日の更新は10:00に1回。その日の分が既にあれば何もしません。失敗した日だけ14:20に再試行）。</p>
 <h2>（この一文は公開版では略）</h2>
 <div class="tw"><table><tr><th>時刻</th><th>ジョブ</th><th>何をするか</th><th>（この一文は公開版では略）</th><th>あなたの手</th></tr>
@@ -109,6 +109,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td class="n">04:00</td><td>mt5-algo-research</td><td>アルゴリズム取引の調査日報(mt5_algo_research.py)を毎日1回作る(本人指示 2026-10-23「毎日アルゴリズム取引に…</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">04:00</td><td>yt-learn</td><td>（説明が未記載。スクリプト: run_learn.sh）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">04:05</td><td>ebay-order-sync</td><td>売上台帳の同期</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
+<tr><td class="n">04:10</td><td>offsite-put</td><td>Mac の外への写し(自作の道具・決まり・記憶・台帳の小さい核)を、週1回 OneDrive の「Mac復旧用の写し」へ置き直す</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">04:35</td><td>sold-margin-check</td><td>売れた商品の損益チェック</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">05:00</td><td>ebay-x-post</td><td>（説明が未記載。スクリプト: auto_social.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">05:00</td><td>rc-at-5</td><td>毎朝5時台に eBay(父)セッションを /remote-control(スマホ操作)につなぐ</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
@@ -140,6 +141,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td class="n">08:30</td><td>claude-session-check</td><td>Claude Code が「30日で黙って消す」前に、セッションログを読めるMarkdownへ退避する</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">08:30</td><td>ebay-healthcheck</td><td>ローカル監視のみ（ネットワーク送信なし）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">08:30</td><td>ebay-ship-monitor</td><td>発送期限モニター(ship_deadline_monitor.py)を「その日に1回成功するまで」何度か試す入れ物</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
+<tr><td class="n">08:35</td><td>duty-watch</td><td>『止まっても誰にも知らせが来ない決まり事』を、Claude のセッションとは別の寿命(launchd)で見張り、止まったら本人に知らせる</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">08:40</td><td>ebay-unshipped-unsourceable</td><td>「発送期限は来ているのに Amazon で仕入れられない」注文を、期限が来る前に名指しする</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">08:40</td><td>self-apply-window</td><td>自己適用の窓（許可リストのパッチだけ・1日2件まで本番に入れる）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
 <tr><td class="n">08:50</td><td>father-doc-daily</td><td>（説明が未記載。スクリプト: daily_father_doc.py）</td><td><span class="note">未確認</span></td><td>不要（自動）</td></tr>
@@ -206,10 +208,9 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>launchdに載っていない</td><td>claude-task-runner</td><td>plist はあるが読み込まれていない（時刻が来ても動かない）</td></tr>
 <tr><td>launchdに載っていない</td><td>ebay-x-post</td><td>plist はあるが読み込まれていない（時刻が来ても動かない）</td></tr>
 <tr><td>launchdに載っていない</td><td>purge-old-profiles</td><td>plist はあるが読み込まれていない（時刻が来ても動かない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>battery-night-watch</td><td>終了コード 2（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
-<tr><td>最後の終了コード≠0</td><td>claude-context-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>claude-death-watch</td><td>終了コード 3（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>full-copy</td><td>終了コード 11（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
+<tr><td>最後の終了コード≠0</td><td>hs-recheck</td><td>終了コード 3（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>最後の終了コード≠0</td><td>pq-preview-watch</td><td>終了コード 1（原因は未調査。0以外でも『異常』とは限らない）</td></tr>
 <tr><td>いつも本人の手</td><td>出品の公開・取り下げ／本番の価格変更／送信／購入／git push／お金が動くこと</td><td>これまでの決まり（規則）。時刻表の対象外です</td></tr>
 </table></div>
@@ -253,6 +254,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td class="n">20:00</td><td>ebay-x-post</td><td>（説明が未記載。スクリプト: auto_social.py）</td></tr>
 <tr><td class="n">20:00</td><td>outside-watchdog</td><td>OneDrive障害の"外側"から、ジョブ群が生きているかを見張る</td></tr>
 <tr><td class="n">20:30</td><td>battery-night-watch</td><td>夜にバッテリー駆動のままだと Mac が落ちて夜間バッチ〜翌朝の出品が全滅するので、落ちる前に通知する</td></tr>
+<tr><td class="n">20:35</td><td>duty-watch</td><td>『止まっても誰にも知らせが来ない決まり事』を、Claude のセッションとは別の寿命(launchd)で見張り、止まったら本人に知らせる</td></tr>
 <tr><td class="n">21:00</td><td>ebay-line-report</td><td>（説明が未記載。スクリプト: daily_line_report.py）</td></tr>
 <tr><td class="n">21:00</td><td>nightly-forecast</td><td>（説明が未記載。スクリプト: nightly_forecast.py）</td></tr>
 <tr><td class="n">21:30</td><td>battery-night-watch</td><td>夜にバッテリー駆動のままだと Mac が落ちて夜間バッチ〜翌朝の出品が全滅するので、落ちる前に通知する</td></tr>
@@ -301,9 +303,9 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <tr><td>wifi-drop-logger</td><td>起動時 / 常駐</td><td>（説明が未記載。スクリプト: wifi_drop_logger.py）</td></tr>
 </table></div></details>
 <details><summary>測定の内訳（技術メモ）</summary><ul>
-<li>plist 118本 → 読めた 118本・読めなかった 0本。読み取りは plutil（Pythonの plistlib は XML コメント内の <code>--</code> で落ちるため使いません）。</li>
+<li>plist 120本 → 読めた 120本・読めなかった 0本。読み取りは plutil（Pythonの plistlib は XML コメント内の <code>--</code> で落ちるため使いません）。</li>
 <li>launchctl list: 取得できた。</li>
-<li>説明の出所: plist の『目的:』30本／スクリプト冒頭の『目的:』38本／手書き補足 7本／なし 43本。</li>
+<li>説明の出所: plist の『目的:』31本／スクリプト冒頭の『目的:』39本／手書き補足 7本／なし 43本。</li>
 <li>（この一文は公開版では略）01:00〜05:00は30夜すべてAC／logo-swap-nightly=logo_nightly.sh のACガード（11/3）</li>
 </ul></details>
 
