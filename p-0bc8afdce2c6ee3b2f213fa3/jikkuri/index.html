@@ -13,7 +13,47 @@ summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}summary::-
 summary::after{content:"＋";float:right;color:var(--acc)}details[open] summary::after{content:"－"}
 details>*:not(summary){margin:0 0 12px}ul{padding-left:20px}li{margin:4px 0}code{background:var(--line);border-radius:4px;padding:1px 4px;font-size:13px;word-break:break-all}
 p{overflow-wrap:anywhere}.n{margin:6px 0}
-</style></head><body>
+:root{color-scheme:light dark;--thm-max:720px}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+/* 画面の色の切り替え(共通の部品 reports/common/theme_toggle.py) */
+.thm-bar{display:flex;justify-content:flex-end;max-width:var(--thm-max,680px);margin:0 auto;padding:12px 16px 0}
+.thm{display:inline-flex;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:999px;overflow:hidden;font-size:13px;line-height:1}
+.thm button{-webkit-appearance:none;appearance:none;border:0;margin:0;background:transparent;color:inherit;font:inherit;
+  padding:0 14px;min-height:38px;cursor:pointer;opacity:.7}
+.thm button+button{border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.thm button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 16%,transparent);font-weight:700;opacity:1}
+.thm button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+@media print{.thm-bar{display:none}}
+</style><script>try{var L=localStorage,o=L.getItem('srcrules-theme'),t=L.getItem('jinji_theme');if(o){if(t!=='light'&&t!=='dark'&&(o==='light'||o==='dark')){L.setItem('jinji_theme',o);t=o}L.removeItem('srcrules-theme')}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head><body><script>
+/* 画面の色の切り替え(共通の部品 reports/common/theme_toggle.py) */
+(function(){
+  try{
+    var root=document.documentElement,KEY="jinji_theme";
+    if(!root||!document.body||!document.body.insertBefore)return;
+    function stamped(){var v=root.getAttribute("data-theme");return (v==="dark"||v==="light")?v:"";}
+    var saved="";try{saved=window.localStorage.getItem(KEY)||"";}catch(e){}
+    if(!stamped()&&(saved==="dark"||saved==="light"))root.setAttribute("data-theme",saved);
+    var bar=document.createElement("div");bar.className="thm-bar";
+    var grp=document.createElement("div");grp.className="thm";
+    grp.setAttribute("role","group");grp.setAttribute("aria-label","画面の色");
+    var btn={};
+    [["auto","自動"],["light","ライト"],["dark","ダーク"]].forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.textContent=x[1];b.setAttribute("data-thm",x[0]);
+      b.addEventListener("click",function(){
+        if(x[0]==="auto"){root.removeAttribute("data-theme");try{window.localStorage.removeItem(KEY);}catch(e){}}
+        else{root.setAttribute("data-theme",x[0]);try{window.localStorage.setItem(KEY,x[0]);}catch(e){}}
+        paint();
+      });
+      btn[x[0]]=b;grp.appendChild(b);
+    });
+    function paint(){
+      var s=stamped()||"auto";
+      ["auto","light","dark"].forEach(function(k){btn[k].setAttribute("aria-pressed",k===s?"true":"false");});
+    }
+    bar.appendChild(grp);document.body.insertBefore(bar,document.body.firstChild);paint();
+    if(window.MutationObserver)new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+  }catch(e){}
+})();
+</script>
 <h1>じっくり依頼のまとめ</h1><p class="sub">12/3 担当15・個人情報なし・根拠は PLAN.md の①〜④</p>
 <details open><summary>結論(2文)</summary><p><b>B(駿河屋の購入から出た改善)</b>: 本店の10%引き(まとめうり)を計画の計算に入れても、買い方の選び方は変わりません(今日の注文で変わる件数0・得は約3千円)。本当の弱点は『価格表の本店の読みが、在庫と状態を落としている』ことで、購入案の直前に本店の行を読み直す手順(案d)と、収集器の『状態違い』の印(実装済み)が効きます。</p>
 <p><b>A(期限に間に合わないけど買える5注文)</b>: 5注文は買う先があっても期限に着かず、延長・取り消しの扱いはeBayで未確認なので、私は閾値を置かず、<b>判断材料を父に渡す</b>のが正しい形です(うち2件は期限が今日12/3 23:59)。</p></details>

@@ -7,7 +7,7 @@
 <link rel="icon" data-tabicon="1" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23d9480f%27%2F%3E%3Cpath%20d%3D%27M6%2011h9l7%2029h26l7-21H19%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%277%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2752%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2752%27%20r%3D%276%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E"><title>今すぐ買う品</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--sub:#566173;--line:#d3d9e2;--hot:#a8261d;--link:#1f4e9e;--ok:#1a7f4b}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b212a;--ink:#e7ebf1;--sub:#a3adbd;--line:#333c49;--hot:#ff8a80;--link:#8fb4ff;--ok:#6fd39b}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b212a;--ink:#e7ebf1;--sub:#a3adbd;--line:#333c49;--hot:#ff8a80;--link:#8fb4ff;--ok:#6fd39b}}:root[data-theme="dark"]{--bg:#12161c;--card:#1b212a;--ink:#e7ebf1;--sub:#a3adbd;--line:#333c49;--hot:#ff8a80;--link:#8fb4ff;--ok:#6fd39b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:16px;overflow-wrap:anywhere}
 main{max-width:640px;margin:0 auto}
@@ -31,9 +31,49 @@ li.it.done{opacity:.5}
 a{color:var(--link);display:inline-block;padding:3px 0}
 .no{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px}
 .warn{color:var(--hot);font-weight:700}
+:root{color-scheme:light dark;--thm-max:720px}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+/* 画面の色の切り替え(共通の部品 reports/common/theme_toggle.py) */
+.thm-bar{display:flex;justify-content:flex-end;max-width:var(--thm-max,680px);margin:0 auto;padding:12px 16px 0}
+.thm{display:inline-flex;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:999px;overflow:hidden;font-size:13px;line-height:1}
+.thm button{-webkit-appearance:none;appearance:none;border:0;margin:0;background:transparent;color:inherit;font:inherit;
+  padding:0 14px;min-height:38px;cursor:pointer;opacity:.7}
+.thm button+button{border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.thm button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 16%,transparent);font-weight:700;opacity:1}
+.thm button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+@media print{.thm-bar{display:none}}
 </style>
-</head>
-<body>
+<script>try{var L=localStorage,o=L.getItem('srcrules-theme'),t=L.getItem('jinji_theme');if(o){if(t!=='light'&&t!=='dark'&&(o==='light'||o==='dark')){L.setItem('jinji_theme',o);t=o}L.removeItem('srcrules-theme')}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head>
+<body><script>
+/* 画面の色の切り替え(共通の部品 reports/common/theme_toggle.py) */
+(function(){
+  try{
+    var root=document.documentElement,KEY="jinji_theme";
+    if(!root||!document.body||!document.body.insertBefore)return;
+    function stamped(){var v=root.getAttribute("data-theme");return (v==="dark"||v==="light")?v:"";}
+    var saved="";try{saved=window.localStorage.getItem(KEY)||"";}catch(e){}
+    if(!stamped()&&(saved==="dark"||saved==="light"))root.setAttribute("data-theme",saved);
+    var bar=document.createElement("div");bar.className="thm-bar";
+    var grp=document.createElement("div");grp.className="thm";
+    grp.setAttribute("role","group");grp.setAttribute("aria-label","画面の色");
+    var btn={};
+    [["auto","自動"],["light","ライト"],["dark","ダーク"]].forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.textContent=x[1];b.setAttribute("data-thm",x[0]);
+      b.addEventListener("click",function(){
+        if(x[0]==="auto"){root.removeAttribute("data-theme");try{window.localStorage.removeItem(KEY);}catch(e){}}
+        else{root.setAttribute("data-theme",x[0]);try{window.localStorage.setItem(KEY,x[0]);}catch(e){}}
+        paint();
+      });
+      btn[x[0]]=b;grp.appendChild(b);
+    });
+    function paint(){
+      var s=stamped()||"auto";
+      ["auto","light","dark"].forEach(function(k){btn[k].setAttribute("aria-pressed",k===s?"true":"false");});
+    }
+    bar.appendChild(grp);document.body.insertBefore(bar,document.body.firstChild);paint();
+    if(window.MutationObserver)new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+  }catch(e){}
+})();
+</script>
 <main>
 <h1>今すぐ買う品</h1>
 <p class="asof">12/10 15:07 時点の読み。値段・在庫・届く日は店の画面で必ず見直してください。購入と支払いは父の手です。</p>
