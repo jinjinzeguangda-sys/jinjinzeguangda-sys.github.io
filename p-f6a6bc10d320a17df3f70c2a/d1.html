@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" data-tabicon="1" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23087f5b%27%2F%3E%3Cpath%20d%3D%27M8%2049l17-18%2011%2010%2016-21%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M37%209h20v20z%27%2F%3E%3C%2Fsvg%3E"><title>成長プランと自動化 1</title>
+<title>成長プランと自動化 1</title>
 <style>
   :root { color-scheme:light; --bg:#fbfbf9; --fg:#1d2230; --muted:#5d6475; --line:#cfd2da; --accent:#1f5fbf; --hover:#f0f2f7; --card:#ffffff; --sb:#b9bfcc; --cmd:#0b4fb3; --cmdbg:#eaf2ff; --cmdline:#9ec1f2; }
   @media (prefers-color-scheme: dark) {
@@ -224,6 +224,7 @@
 <li>1/20の見込み（12/10時点）：変えない。11月と12月の分の遅れの枠（合わせて約10〜13件）のうち、今わかっている遅れは1件。→ <b>12/12の読み直しで下方修正（下）</b>。</li>
 <li><b>12/20の読み直し</b>（注文APIで9時に取り直し・確信 高）：期限の週12/14は102件（返金・取消を除く）全部が期限内、超過0件。12/7の週は期限内95件・期限後19件・未発送のまま超過14件（全部12/11が期限・11/26〜29の注文）。超過の一部は12/15朝のモニターで記録済み。</li>
 <li><b>12/24の読み直し</b>（10:07に注文APIで取り直し・1,098件・返金・取消を除く・確信 高）：期限の週ごと＝12/7の週は対象126件・期限内93・期限後22・<b>未発送のまま超過11件</b>／12/14の週は102件すべて期限内・超過0／12/21の週は75件（期限内41・期限前34）。<b>未発送で超過の11件は全部、期限が12/11の払い済み・取消要求なし（11/26〜29の注文）で、12/20の14件から3件減っただけ</b>（12/20→12/24の間に発送登録が済んだ分）。発送期限モニターの今朝(08:30)の行も同じ11件（取消でも全額返金でもない）。この11件は発送メモ(CSV)に11/27〜30から今朝まで39〜42回載り続けている＝<b>13日たっても発送の登録が付いていない</b>。実際に発送済みで追跡番号だけ未登録なのか、本当に未発送なのかは、この記録だけでは区別できない（確信 低）。件数の不一致の訂正：集計道具が一部返金(PARTIALLY_REFUNDED)の9件を除いていたのを直した（超過への影響は0件）。キャンセル要求中で期限超過は0件。→ 板 REPLYDRAFT（発送の時期を聞かれている件）の対象と重なる。</li>
+<li><b>12/31の読み直し</b>（10:10に注文APIで取り直し・返金・取消を除く・確信 高）：期限の週ごと＝12/7の週は対象125件・期限内92・期限後31・<b>未発送のまま超過2件</b>（12/24の11件から9件減り、期限後の発送登録が22件から31件に増えた＝遅れて発送登録が済んだ分）／12/14の週は102件すべて期限内／12/21の週は75件（期限内74・期限後1）／12/28の週は15件すべて期限内。キャンセル要求中で期限を過ぎたものは0件。残る2件は期限が12/11の払い済み・取消要求なしで、なお未発送（理由は未確認・まとめ役へ件数だけ知らせた）。</li>
 </ul>
 <p><b>12/12 の読み直し</b>（発送の記録を注文API(Fulfillment・読み取りのみ)で10:14に取り直した・1,004件・6ページで自然に終了＝打ち切りでない・確信 中〜高）：</p>
 <ul>
@@ -263,7 +264,7 @@
 </div>
 <script>
 (function(){
-  var me=1798074754, label="12/24 10:12", bar=null;
+  var me=1798679544, label="12/31 10:12", bar=null;
   function el(t,css,text){var e=document.createElement(t);e.style.cssText=css;if(text)e.textContent=text;return e;}
   function show(l){
     var msg='この画面は古い版です。新しい版（'+l+' 作成）があります。';
