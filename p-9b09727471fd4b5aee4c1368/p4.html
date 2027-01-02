@@ -65,7 +65,7 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <div class="head">
   <p><span class="k">決めたこと:</span> <b>（この一文は公開版では略）</b></p>
   <p><span class="k">判定:</span> <span class="j">（この一文は公開版では略）</span></p>
-  <p><span class="k">実際:</span> 小分け出品の仕組みの目印は出品の本体に8か所・起動用に5か所で変化なしです。（この一文は公開版では略）（この一文は公開版では略）</p>
+  <p><span class="k">実際:</span> 小分け出品の仕組みの目印は出品の本体に8か所・起動用に5か所で変化なし。（この一文は公開版では略）最後の終了が正常でない仕事は6本に増えました。</p>
   <p class="actline"><span class="k">あなたがやること:</span> <b>なし（読み物です。読まなくても大丈夫）</b></p>
 </div>
 
@@ -79,12 +79,12 @@ details.more{margin:8px 0}details.more>summary{padding:10px 4px;min-height:44px;
 <li>元に戻したいとき（Macのターミナル）: <code>~/.venvs/ebay/bin/python3 -P …/apply_battery_rule.py --revert</code>。CD・ゲームの語を後ろに回した変更は、同じフォルダの <code>apply_media_kw_last.py --revert</code>。状態の確認は、どちらも <code>--check</code>。</li>
 <li>注意（未確認）: 戻す機能は「直前の控え」に戻します。あとに入れた変更（再開ゲートなど）まで消えないか、実行の前に <code>--check</code> と、道具の戻す処理の中身を見て確かめます。適用前の控えは <code>…/run_ebay_auto.sh.bak_20261102_002804_preBatteryRule</code>。</li>
 </ol>
-<h2>いまの状態（1/1 17:57）</h2>
-<p class="note"><b>今日の測定結果を使って書き直した項目です</b>（最終測定 01/01 17:57）。測定に無い数字は、測った日時を添えるか、下に一覧を出しています。</p>
-<p><b>いまの状態:</b>（この一文は公開版では略）（この一文は公開版では略）</p><ul class="lead"><li><b>動作:</b> 価格監視は今朝も01:00〜09:02に動きました（点検4,154件）。（この一文は公開版では略）</li><li><b>見張り:</b> 最後の終了が正常でない仕事は2本（<code>ebay-healthcheck</code>・<code>pq-preview-watch</code>）で、前回の3本（<code>claude-context-watch</code>・<code>full-copy</code>・<code>pq-preview-watch</code>）から減りました。ただしeBayの健診の仕事が新しく加わっています。原因は未読で、終了コードだけでは壊れているとは言えません。</li><li><b>板の回答(12/27・12/31付):</b>（この一文は公開版では略）（この一文は公開版では略）（この一文は公開版では略）（この一文は公開版では略）実行したかは測っていません。</li><li><b>次:</b>（この一文は公開版では略）<code>ebay-healthcheck</code>の終了の理由も読みます。本人の判断は今は要りません。</li></ul>
+<h2>いまの状態（1/2 17:57）</h2>
+<p class="note"><b>今日の測定結果を使って書き直した項目です</b>（最終測定 01/02 17:57）。測定に無い数字は、測った日時を添えるか、下に一覧を出しています。</p>
+<p><b>いまの状態:</b>（この一文は公開版では略）（この一文は公開版では略）（この一文は公開版では略）</p><ul class="lead"><li><b>見張り:</b> 最後の終了が正常でない仕事は2本→6本に増えました。今回は <code>claude-context-watch</code>・<code>ebay-dashboard</code>・<code>ebay-labels-early</code>・<code>full-copy</code>・<code>media-daily</code>・<code>pq-preview-watch</code>。前回の <code>ebay-healthcheck</code> は外れました。原因は未読で、終了コードだけでは壊れているとは言えません。</li><li><b>適用記録:</b> 今日10:28に名前に FLUSH を含む <code>EDLFLUSH1</code>・<code>EDLFLUSH2</code> が入りました。小分け出品と関係するかは不明です(中身は未読)。</li><li><b>板の回答:</b> 充電器は純正ではない別に買った物で、替えを試す(charger1223・A)。（この一文は公開版では略）（この一文は公開版では略）実行したかは測っていません。</li><li><b>次:</b> (私)6本の終了の理由を読みます。本人の判断は今は要りません。</li></ul>
 
 
-<p class="note">数字の出所（測定の名前）: patch_markers、power、launchd、price_health、decisions</p>
+<p class="note">数字の出所（測定の名前）: patch_markers、power、launchd、patch_applied、decisions</p>
 
 <details class="ev"><summary>これまでの経過（当時のまま・畳んでいます）</summary>
 
